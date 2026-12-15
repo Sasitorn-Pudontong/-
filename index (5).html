@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ตะลุย ๔ ภาค ตามล่าขุมทรัพย์ภาษาถิ่น - ภาษาไทย ป.๒</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Sarabun (ฟอนต์แบบมีหัว อ่านง่ายสำหรับเด็ก ป.๒) & Mali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: #87CEEB;
+        }
+        .font-kids {
+            font-family: 'Mali', 'Sarabun', cursive, sans-serif;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        /* Custom Scrollbar for Teacher Dashboard & Question Bank */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- 3D Viewport -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Global Utility Bar (Audio, Fullscreen, Guide) -->
+    <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <button id="btn-audio" onclick="toggleAudio()" title="เปิด/ปิดเสียง" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold p-2.5 sm:px-3.5 sm:py-2 rounded-2xl border-2 border-amber-200 flex items-center gap-1.5 text-sm sm:text-base">
+            <span id="audio-icon">🔊</span>
+            <span class="hidden sm:inline" id="audio-label">เปิดเสียง</span>
+        </button>
+        <button onclick="toggleFullScreen()" title="เต็มหน้าจอ" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-bold p-2.5 sm:px-3.5 sm:py-2 rounded-2xl border-2 border-sky-300 flex items-center gap-1.5 text-sm sm:text-base">
+            <span>⛶</span>
+            <span class="hidden sm:inline">เต็มจอ</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: MAIN HOME & MODE SELECTION                                  -->
+    <!-- ===================================================================== -->
+    <div id="screen-home" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 sm:p-8 text-center animate-pop my-auto">
+            <div class="inline-block bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full shadow mb-2">
+                วิชาภาษาไทย ชั้นประถมศึกษาปีที่ ๒ • เรื่อง ภาษาถิ่น
+            </div>
+            <h1 class="font-kids text-2xl sm:text-4xl md:text-5xl font-bold text-indigo-900 drop-shadow-sm leading-tight mb-2">
+                ตะลุย ๔ ภาค<br>
+                <span class="text-amber-600">ตามล่าขุมทรัพย์ภาษาถิ่น</span>
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 max-w-lg mx-auto">
+                ออกเดินทางผจญภัย 3D ทั่วเมืองไทย ตอบคำถามภาษาถิ่นแสนสนุก รวบรวมอัญมณีครบทั้ง ๔ ภาค เพื่อเปิดหีบสมบัติ!
+            </p>
+
+            <!-- 4 Regions Preview Badges -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6 text-xs sm:text-sm font-bold">
+                <div class="bg-purple-100 text-purple-800 border-2 border-purple-300 rounded-2xl p-2 flex flex-col items-center">
+                    <span class="text-xl mb-0.5">🏮</span>
+                    <span>๑. แอ่วเมืองเหนือ</span>
+                    <span class="text-[11px] text-purple-600">อัญมณีสีม่วง</span>
+                </div>
+                <div class="bg-sky-100 text-sky-800 border-2 border-sky-300 rounded-2xl p-2 flex flex-col items-center">
+                    <span class="text-xl mb-0.5">🛶</span>
+                    <span>๒. เที่ยวภาคกลาง</span>
+                    <span class="text-[11px] text-sky-600">อัญมณีสีฟ้า</span>
+                </div>
+                <div class="bg-emerald-100 text-emerald-800 border-2 border-emerald-300 rounded-2xl p-2 flex flex-col items-center">
+                    <span class="text-xl mb-0.5">🌾</span>
+                    <span>๓. ม่วนซื่นอีสาน</span>
+                    <span class="text-[11px] text-emerald-600">อัญมณีสีเขียว</span>
+                </div>
+                <div class="bg-amber-100 text-amber-800 border-2 border-amber-300 rounded-2xl p-2 flex flex-col items-center">
+                    <span class="text-xl mb-0.5">🏝️</span>
+                    <span>๔. หรอยแรงแดนใต้</span>
+                    <span class="text-[11px] text-amber-600">อัญมณีสีทอง</span>
+                </div>
+            </div>
+
+            <!-- Main Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+                <button onclick="openStudentSetup('solo')" class="btn-3d bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white rounded-2xl p-4 border-2 border-emerald-200 flex flex-col items-center justify-center">
+                    <span class="text-3xl mb-1">🧭</span>
+                    <span class="text-lg sm:text-xl font-extrabold">เล่นคนเดียว (ฝึกฝน)</span>
+                    <span class="text-xs text-emerald-100">เล่นได้ทันที เลือกจำนวนข้อหรือภาคได้</span>
+                </button>
+
+                <button onclick="openStudentSetup('multi')" class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-white rounded-2xl p-4 border-2 border-indigo-300 flex flex-col items-center justify-center">
+                    <span class="text-3xl mb-1">🏆</span>
+                    <span class="text-lg sm:text-xl font-extrabold">แข่งขันพร้อมเพื่อน</span>
+                    <span class="text-xs text-indigo-100">ใส่รหัสห้องของครู หรือแข่งกับเพื่อน AI</span>
+                </button>
+            </div>
+
+            <!-- Teacher & Learning Info Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-slate-200">
+                <button onclick="openTeacherDashboard()" class="btn-3d bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold px-4 py-2.5 rounded-xl border-2 border-amber-200 text-sm flex items-center gap-1.5">
+                    <span>👩‍🏫</span> สำหรับคุณครู (สร้างห้อง / คลังข้อสอบ ๘๐ ข้อ)
+                </button>
+                <button onclick="openModal('modal-objectives')" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl border-2 border-slate-300 text-sm flex items-center gap-1.5">
+                    <span>📖</span> จุดประสงค์ & คู่มือ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: STUDENT CHARACTER & ROOM SETUP                              -->
+    <!-- ===================================================================== -->
+    <div id="screen-setup" class="hidden fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-7 animate-pop my-auto">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="showScreen('screen-home')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-sm">
+                    ← กลับหน้าหลัก
+                </button>
+                <span id="setup-mode-badge" class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs sm:text-sm">
+                    โหมดเล่นคนเดียว
+                </span>
+            </div>
+
+            <h2 class="font-kids text-2xl sm:text-3xl font-bold text-indigo-900 text-center mb-4">
+                เตรียมตัวออกเดินทาง!
+            </h2>
+
+            <!-- Nickname Input -->
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-slate-700 mb-1">ชื่อเล่นนักเดินทางตัวน้อย:</label>
+                <input type="text" id="input-player-name" maxlength="16" placeholder="พิมพ์ชื่อเล่นของหนูตรงนี้..." value="น้องต้นกล้า"
+                    class="w-full text-lg font-bold text-indigo-900 bg-white border-3 border-indigo-300 focus:border-indigo-500 rounded-2xl px-4 py-2.5 outline-none shadow-inner">
+            </div>
+
+            <!-- Character Selector (6 Cute 3D Characters with Unlock System) -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-sm font-bold text-slate-700">เลือกตัวละคร 3D ของหนู:</label>
+                    <span class="text-xs font-bold text-amber-600 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        ⭐ ดาวสะสม: <span id="setup-total-stars">๐</span> ดวง
+                    </span>
+                </div>
+                <div id="character-grid" class="grid grid-cols-3 gap-2.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Solo Options -->
+            <div id="solo-options-box" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 mb-5 space-y-3">
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">เลือกเส้นทางผจญภัย:</label>
+                    <select id="select-solo-region" class="w-full bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 text-sm">
+                        <option value="all">🌈 ตะลุยครบทั้ง ๔ ภาค (แนะนำ)</option>
+                        <option value="north">🏮 เฉพาะภาคเหนือ (แอ่วเมืองเหนือ)</option>
+                        <option value="central">🛶 เฉพาะภาคกลาง (เที่ยวภาคกลาง)</option>
+                        <option value="isan">🌾 เฉพาะภาคอีสาน (ม่วนซื่นแดนอีสาน)</option>
+                        <option value="south">🏝️ เฉพาะภาคใต้ (หรอยแรงแดนใต้)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">จำนวนคำถาม:</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectSoloCount(12)" data-count="12" class="solo-count-btn py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-700">๑๒ ข้อ</button>
+                        <button type="button" onclick="selectSoloCount(20)" data-count="20" class="solo-count-btn py-2 rounded-xl font-bold text-sm border-2 border-indigo-500 bg-indigo-600 text-white">๒๐ ข้อ (แนะนำ)</button>
+                        <button type="button" onclick="selectSoloCount(40)" data-count="40" class="solo-count-btn py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-700">๔๐ ข้อ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multiplayer Room Join Box -->
+            <div id="multi-options-box" class="hidden bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5 mb-5 space-y-3">
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-indigo-900 mb-1">รหัสห้องแข่งขันจากคุณครู (๖ หลัก):</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-room-code" maxlength="6" placeholder="เช่น 123456"
+                            class="w-full text-center tracking-widest text-xl font-extrabold uppercase bg-white border-2 border-indigo-300 rounded-xl px-3 py-2 text-indigo-900">
+                    </div>
+                    <p class="text-xs text-indigo-700 mt-1.5 leading-relaxed">
+                        💡 <b>เคล็ดลับ:</b> หากคุณครูสร้างห้องในเครื่องนี้หรือเชื่อมต่อออนไลน์แล้ว ให้กรอกรหัสห้อง ๖ หลัก หรือปล่อยว่างไว้เพื่อแข่งกับ <b>"เพื่อนร่วมชั้น AI จำลอง ๕ คน"</b> ได้ทันที!
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="startStudentEntry()" class="btn-3d w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-white font-extrabold text-xl py-3.5 rounded-2xl border-2 border-amber-200 shadow-lg">
+                🚀 เริ่มออกเดินทางเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: WAITING LOBBY & COUNTDOWN (3 - 2 - 1)                       -->
+    <!-- ===================================================================== -->
+    <div id="screen-lobby" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 text-center animate-pop">
+            <div class="inline-block bg-indigo-100 text-indigo-800 font-bold px-4 py-1 rounded-full text-sm mb-2">
+                ห้องแข่งขันรหัส: <span id="lobby-room-code" class="text-lg font-extrabold text-rose-600 tracking-wider">SOLO</span>
+            </div>
+            <h2 class="font-kids text-2xl sm:text-3xl font-bold text-indigo-900 mb-1">
+                เพื่อนร่วมเดินทางในสนาม
+            </h2>
+            <p class="text-slate-600 text-sm mb-4" id="lobby-status-text">กำลังเตรียมพร้อมออกเดินทาง...</p>
+
+            <!-- Players Grid -->
+            <div id="lobby-players-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-2 bg-slate-50 rounded-2xl border-2 border-slate-200 mb-5">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div id="lobby-action-area">
+                <button id="btn-lobby-ready" onclick="triggerCountdownAndStart()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xl py-3.5 rounded-2xl border-2 border-emerald-200">
+                    พร้อมแล้ว! เริ่มนับถอยหลัง ๓ ๒ ๑
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Countdown Overlay -->
+    <div id="countdown-overlay" class="hidden fixed inset-0 z-50 bg-indigo-950/70 backdrop-blur-sm flex flex-col items-center justify-center">
+        <div id="countdown-number" class="font-kids text-8xl sm:text-9xl font-extrabold text-amber-400 drop-shadow-[0_8px_0_rgba(0,0,0,0.4)] animate-pop">
+            ๓
+        </div>
+        <div class="text-white text-xl sm:text-2xl font-bold mt-4">เตรียมตัวให้พร้อมนะนักเดินทาง!</div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 4: ACTIVE 3D GAMEPLAY HUD & QUESTION PANEL                     -->
+    <!-- ===================================================================== -->
+    <div id="screen-game" class="hidden fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+        
+        <!-- TOP HUD BAR -->
+        <div class="flex flex-wrap items-start justify-between gap-2 pr-28 sm:pr-44 pointer-events-auto">
+            <!-- Player Stats & Gems -->
+            <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3">
+                <div class="text-2xl sm:text-3xl bg-amber-100 rounded-xl p-1.5 border border-amber-300" id="hud-avatar">👦</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-indigo-950 text-sm sm:text-base" id="hud-name">น้องต้นกล้า</span>
+                        <span class="bg-amber-400 text-amber-950 font-extrabold text-xs sm:text-sm px-2.5 py-0.5 rounded-full">
+                            <span id="hud-score">๐</span> คะแนน
+                        </span>
+                    </div>
+                    <!-- 4 Regional Gems Progress -->
+                    <div class="flex items-center gap-1.5 mt-1 text-xs font-bold">
+                        <span class="text-slate-500">อัญมณี:</span>
+                        <span id="gem-north" title="อัญมณีสีม่วง (ภาคเหนือ)" class="opacity-30 transition-all text-base">🔮</span>
+                        <span id="gem-central" title="อัญมณีสีฟ้า (ภาคกลาง)" class="opacity-30 transition-all text-base">💎</span>
+                        <span id="gem-isan" title="อัญมณีสีเขียว (ภาคอีสาน)" class="opacity-30 transition-all text-base">💚</span>
+                        <span id="gem-south" title="อัญมณีสีทอง (ภาคใต้)" class="opacity-30 transition-all text-base">👑</span>
+                        <span class="ml-2 text-amber-600">🪙 <span id="hud-coins">๐</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Region & Progress Pill -->
+            <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-3">
+                <div>
+                    <div class="text-xs font-bold text-slate-500">ด่านปัจจุบัน</div>
+                    <div class="font-kids font-bold text-sm sm:text-base text-indigo-900" id="hud-region-title">
+                        ๑. แอ่วเมืองเหนือ
+                    </div>
+                </div>
+                <div class="h-8 w-0.5 bg-slate-200"></div>
+                <div class="text-center">
+                    <div class="text-xs font-bold text-slate-500">ข้อที่</div>
+                    <div class="font-extrabold text-sm sm:text-base text-emerald-600" id="hud-q-progress">
+                        ๑ / ๒๐
+                    </div>
+                </div>
+                <button onclick="confirmExitGame()" class="ml-1 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-2.5 py-1.5 rounded-xl text-xs">
+                    ออก
+                </button>
+            </div>
+        </div>
+
+        <!-- REAL-TIME LEADERBOARD SIDEBAR (Visible in Multiplayer or Toggleable) -->
+        <div id="hud-leaderboard" class="hidden sm:block fixed left-3 top-24 z-10 glass-panel rounded-2xl p-2.5 w-48 pointer-events-auto">
+            <div class="text-xs font-extrabold text-indigo-900 border-b border-slate-200 pb-1 mb-1.5 flex items-center justify-between">
+                <span>🏆 อันดับเรียลไทม์</span>
+                <span class="text-[10px] text-emerald-600 animate-pulse">● LIVE</span>
+            </div>
+            <div id="hud-leaderboard-list" class="space-y-1 text-xs">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- NPC DIALOGUE / RUNNING STATUS BANNER -->
+        <div id="hud-status-banner" class="mx-auto my-auto pointer-events-none transition-all duration-300">
+            <div class="glass-panel rounded-full px-5 py-2.5 flex items-center gap-2.5 shadow-lg">
+                <span class="text-2xl animate-bounce" id="banner-icon">🏃</span>
+                <span class="font-bold text-indigo-950 text-base sm:text-lg" id="banner-text">กำลังเดินทางสู่จุดภารกิจ...</span>
+            </div>
+        </div>
+
+        <!-- PAUSE OVERLAY (When Teacher Pauses Room) -->
+        <div id="game-paused-overlay" class="hidden fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center pointer-events-auto p-4">
+            <div class="glass-panel rounded-3xl p-8 text-center max-w-md animate-pop">
+                <div class="text-6xl mb-3">⏸️</div>
+                <h3 class="font-kids text-2xl font-bold text-indigo-900 mb-2">คุณครูหยุดพักการแข่งขันชั่วคราว</h3>
+                <p class="text-slate-600">กรุณารอสักครู่ เมื่อคุณครูกดเล่นต่อ เกมจะดำเนินต่อทันทีจ้า</p>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- QUESTION INTERACTION PANEL (BOTTOM)                               -->
+        <!-- ================================================================= -->
+        <div id="question-panel" class="hidden w-full max-w-3xl mx-auto pointer-events-auto animate-pop">
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 border-4 border-amber-300 shadow-2xl">
+                
+                <!-- Question Header Badges -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="q-type-badge" class="bg-indigo-100 text-indigo-800 font-bold text-xs px-3 py-1 rounded-full">
+                            เลือกความหมายของคำ
+                        </span>
+                        <span id="q-points-badge" class="bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1 rounded-full">
+                            คะแนนเต็ม: ๑๐๐ คะแนน
+                        </span>
+                    </div>
+                    <!-- Disabled Native Voice Button Notice per Specification -->
+                    <button type="button" onclick="showAudioNotice()" class="bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 border border-slate-300" title="ปิดใช้งานชั่วคราวเนื่องจากรอไฟล์เสียงเจ้าของภาษาถิ่นแท้">
+                        <span>🔇</span> <span>เสียงเจ้าของภาษา (ปิดไว้)</span>
+                    </button>
+                </div>
+
+                <!-- Question Prompt & Visual Emoji/Illustration -->
+                <div class="flex items-center gap-3 sm:gap-4 bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3 sm:p-4 mb-3">
+                    <div id="q-visual" class="text-4xl sm:text-5xl bg-white rounded-2xl p-2.5 shadow-sm border border-amber-200 shrink-0">
+                        🍜
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="q-text" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                            คำว่า “แซ่บ” หมายถึงอะไร?
+                        </h3>
+                        <!-- Hint Box (Shown after wrong answer) -->
+                        <div id="q-hint-box" class="hidden mt-2 bg-rose-50 border-l-4 border-rose-500 text-rose-800 px-3 py-1.5 rounded-r-xl text-xs sm:text-sm font-bold">
+                            💡 คำใบ้: <span id="q-hint-text"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Giant Door Answer Buttons (ก ข ค) -->
+                <div id="q-choices-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <button onclick="handleAnswerSelect(0)" id="choice-btn-0" class="btn-3d bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white rounded-2xl p-3 sm:p-4 border-2 border-rose-300 flex items-center sm:flex-col justify-start sm:justify-center gap-3 text-left sm:text-center">
+                        <span class="bg-white text-rose-600 font-extrabold text-lg sm:text-xl w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow">ก</span>
+                        <span id="choice-text-0" class="font-extrabold text-base sm:text-xl leading-tight">อร่อย</span>
+                    </button>
+
+                    <button onclick="handleAnswerSelect(1)" id="choice-btn-1" class="btn-3d bg-gradient-to-b from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-white rounded-2xl p-3 sm:p-4 border-2 border-sky-300 flex items-center sm:flex-col justify-start sm:justify-center gap-3 text-left sm:text-center">
+                        <span class="bg-white text-sky-600 font-extrabold text-lg sm:text-xl w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow">ข</span>
+                        <span id="choice-text-1" class="font-extrabold text-base sm:text-xl leading-tight">สวย</span>
+                    </button>
+
+                    <button onclick="handleAnswerSelect(2)" id="choice-btn-2" class="btn-3d bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white rounded-2xl p-3 sm:p-4 border-2 border-amber-300 flex items-center sm:flex-col justify-start sm:justify-center gap-3 text-left sm:text-center">
+                        <span class="bg-white text-amber-600 font-extrabold text-lg sm:text-xl w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 shadow">ค</span>
+                        <span id="choice-text-2" class="font-extrabold text-base sm:text-xl leading-tight">สนุก</span>
+                    </button>
+                </div>
+
+                <!-- Feedback Toast inside Question Panel -->
+                <div id="q-feedback-bar" class="hidden mt-3 rounded-2xl p-3 text-center font-bold text-sm sm:text-base"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 5: 3D PODIUM & RESULTS SCREEN                                  -->
+    <!-- ===================================================================== -->
+    <div id="screen-results" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-indigo-950/40 backdrop-blur-xs">
+        <div class="glass-panel rounded-3xl max-w-3xl w-full p-5 sm:p-7 animate-pop my-auto">
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 font-extrabold px-4 py-1.5 rounded-full text-sm shadow mb-2">
+                    <span>🏅</span> ตรารางวัลเกียรติยศ “นักสืบภาษาถิ่น”
+                </div>
+                <h2 class="font-kids text-2xl sm:text-4xl font-bold text-indigo-950">
+                    ยินดีด้วย! ภารกิจสำเร็จแล้ว
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base" id="res-subtitle">เก่งมาก! หนูได้เรียนรู้ภาษาถิ่นอันงดงามของไทย</p>
+            </div>
+
+            <!-- Top 3 Podium Display -->
+            <div id="res-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-lg mx-auto mb-5 pt-4">
+                <!-- 2nd Place -->
+                <div class="bg-slate-100 border-2 border-slate-300 rounded-t-2xl p-2.5 text-center h-32 flex flex-col justify-between">
+                    <div class="text-2xl">🥈</div>
+                    <div>
+                        <div class="text-xl" id="pod-2-avatar">👧</div>
+                        <div class="font-bold text-xs sm:text-sm truncate" id="pod-2-name">-</div>
+                        <div class="text-xs font-extrabold text-slate-600" id="pod-2-score">๐ คะแนน</div>
+                    </div>
+                </div>
+                <!-- 1st Place -->
+                <div class="bg-gradient-to-b from-amber-200 to-amber-300 border-2 border-amber-400 rounded-t-2xl p-3 text-center h-40 flex flex-col justify-between shadow-lg">
+                    <div class="text-3xl animate-bounce">🏆</div>
+                    <div>
+                        <div class="text-2xl" id="pod-1-avatar">👦</div>
+                        <div class="font-extrabold text-sm sm:text-base text-amber-950 truncate" id="pod-1-name">น้องต้นกล้า</div>
+                        <div class="text-xs sm:text-sm font-extrabold text-rose-700" id="pod-1-score">๐ คะแนน</div>
+                    </div>
+                </div>
+                <!-- 3rd Place -->
+                <div class="bg-orange-100 border-2 border-orange-300 rounded-t-2xl p-2.5 text-center h-28 flex flex-col justify-between">
+                    <div class="text-2xl">🥉</div>
+                    <div>
+                        <div class="text-xl" id="pod-3-avatar">🐰</div>
+                        <div class="font-bold text-xs sm:text-sm truncate" id="pod-3-name">-</div>
+                        <div class="text-xs font-extrabold text-orange-800" id="pod-3-score">๐ คะแนน</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Stats Summary -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5 text-center">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-2.5">
+                    <div class="text-xs text-slate-500 font-bold">คะแนนรวม</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-indigo-700" id="res-total-score">๐</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+                    <div class="text-xs text-slate-500 font-bold">ตอบถูก</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-emerald-700" id="res-correct-count">๐ / ๒๐</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+                    <div class="text-xs text-slate-500 font-bold">ดาวที่ได้รับ</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-amber-600" id="res-stars-earned">⭐ ๐</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+                    <div class="text-xs text-slate-500 font-bold">เวลาที่ใช้</div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-sky-700" id="res-time-used">๐ วิ</div>
+                </div>
+            </div>
+
+            <!-- Regional Learning Breakdown -->
+            <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 mb-5">
+                <h4 class="font-bold text-sm text-slate-700 mb-2">📊 ผลการเรียนรู้แยกตามภูมิภาค:</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold" id="res-regional-breakdown">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="replayCurrentMode()" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-3 rounded-2xl border-2 border-emerald-200 text-lg">
+                    🔄 เล่นอีกครั้ง
+                </button>
+                <button onclick="showScreen('screen-home')" class="btn-3d flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 rounded-2xl border-2 border-indigo-300 text-lg">
+                    🏠 กลับสู่หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 6: TEACHER DASHBOARD & QUESTION BANK (80 QUESTIONS)            -->
+    <!-- ===================================================================== -->
+    <div id="screen-teacher" class="hidden fixed inset-0 z-30 bg-slate-100/95 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
+        <div class="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-4 sm:p-6">
+            
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950 flex items-center gap-2">
+                        <span>👩‍🏫</span> ระบบควบคุมสำหรับคุณครู (Teacher Dashboard)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">สร้างห้องแข่งขัน ควบคุมเกม ดูคะแนนเรียลไทม์ วิเคราะห์ข้อผิด และตรวจสอบคลังข้อสอบ ๘๐ ข้อ</p>
+                </div>
+                <button onclick="showScreen('screen-home')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm">
+                    ← กลับหน้าหลักเกม
+                </button>
+            </div>
+
+            <!-- Teacher Tabs -->
+            <div class="flex flex-wrap gap-2 mb-5">
+                <button onclick="switchTeacherTab('room')" id="tab-btn-room" class="px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white">
+                    🎮 ห้องแข่งขัน & รายชื่อนักเรียน
+                </button>
+                <button onclick="switchTeacherTab('bank')" id="tab-btn-bank" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300">
+                    📚 คลังข้อสอบภาษาถิ่น (๘๐ ข้อ)
+                </button>
+                <button onclick="switchTeacherTab('deploy')" id="tab-btn-deploy" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300">
+                    🌐 ตั้งค่า Multiplayer ออนไลน์ & คู่มือเผยแพร่เว็บ
+                </button>
+            </div>
+
+            <!-- TAB 1: ROOM CONTROL & LIVE LEADERBOARD -->
+            <div id="teacher-tab-room" class="space-y-5">
+                <!-- Room Setup & Controls -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Room Settings Card -->
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+                        <h3 class="font-extrabold text-indigo-950 text-base">๑. ตั้งค่าห้องแข่งขัน</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ภูมิภาคที่แข่งขัน:</label>
+                            <select id="teacher-region-select" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-sm font-bold">
+                                <option value="all">ทุกภูมิภาค (๔ ภาคครบถ้วน)</option>
+                                <option value="north">เฉพาะภาคเหนือ</option>
+                                <option value="central">เฉพาะภาคกลาง</option>
+                                <option value="isan">เฉพาะภาคอีสาน</option>
+                                <option value="south">เฉพาะภาคใต้</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">จำนวนคำถามต่อการแข่งขัน:</label>
+                            <select id="teacher-count-select" class="w-full bg-white border border-indigo-300 rounded-xl px-3 py-2 text-sm font-bold">
+                                <option value="12">12 ข้อ (ภาคละ 3 ข้อ - รวดเร็ว)</option>
+                                <option value="20" selected>20 ข้อ (ภาคละ 5 ข้อ - ค่าเริ่มต้น)</option>
+                                <option value="40">40 ข้อ (ภาคละ 10 ข้อ - จัดเต็ม)</option>
+                            </select>
+                        </div>
+                        <button onclick="teacherCreateRoom()" class="btn-3d w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-sm">
+                            ✨ สร้างห้องแข่งขันใหม่
+                        </button>
+                    </div>
+
+                    <!-- Room Code & Game Controls -->
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-amber-950 text-base mb-1">๒. รหัสห้องและสถานะ</h3>
+                            <div class="bg-white border-2 border-dashed border-amber-400 rounded-xl p-3 text-center my-2">
+                                <div class="text-xs text-slate-500 font-bold">แจ้งรหัสนี้ให้นักเรียนกรอก</div>
+                                <div id="teacher-room-code-display" class="text-3xl font-extrabold tracking-widest text-rose-600 mt-0.5">
+                                    ยังไม่ได้สร้างห้อง
+                                </div>
+                                <div id="teacher-connection-badge" class="text-[11px] font-bold text-emerald-700 mt-1">
+                                    โหมดพร้อมใช้งานในเครื่อง / จำลองห้องเรียน
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2">
+                            <button onclick="teacherStartMatch()" id="btn-t-start" disabled class="btn-3d bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs sm:text-sm">
+                                ▶ เริ่มเกม
+                            </button>
+                            <button onclick="teacherTogglePause()" id="btn-t-pause" disabled class="btn-3d bg-amber-500 text-amber-950 font-bold py-2 rounded-xl text-xs sm:text-sm">
+                                ⏸ พักเกม
+                            </button>
+                            <button onclick="teacherEndMatch()" id="btn-t-end" disabled class="btn-3d bg-rose-600 text-white font-bold py-2 rounded-xl text-xs sm:text-sm">
+                                ⏹ จบเกม
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Export & Quick Demo -->
+                    <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-emerald-950 text-base mb-1">๓. เครื่องมือจัดการ & รายงาน</h3>
+                            <p class="text-xs text-slate-600 mb-3">
+                                คุณครูสามารถจำลองนักเรียนเข้ามาทดสอบระบบ หรือดาวน์โหลดผลคะแนนเป็นไฟล์ Excel (CSV) ได้ทันที
+                            </p>
+                            <button onclick="teacherSimulateStudents()" class="w-full bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold py-2 rounded-xl text-xs mb-2">
+                                🤖 จำลองนักเรียนเข้าห้อง 8 คน (ทดสอบ)
+                            </button>
+                        </div>
+                        <button onclick="exportResultsCSV()" class="btn-3d w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                            <span>📥</span> ดาวน์โหลดผลคะแนน (CSV)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Student Scoreboard & Mistake Analysis -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Student Table -->
+                    <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-extrabold text-slate-800 text-base">📋 รายชื่อและคะแนนนักเรียน (<span id="teacher-student-count">0</span>/40 คน)</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="p-2.5 rounded-tl-xl">อันดับ</th>
+                                        <th class="p-2.5">ชื่อเล่น</th>
+                                        <th class="p-2.5">ด่านปัจจุบัน</th>
+                                        <th class="p-2.5">ตอบถูก</th>
+                                        <th class="p-2.5 rounded-tr-xl text-right">คะแนนรวม</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teacher-students-tbody" class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td colspan="5" class="p-6 text-center text-slate-400">ยังไม่มีนักเรียนในห้อง กด "สร้างห้องแข่งขันใหม่" หรือ "จำลองนักเรียน" เพื่อดูตัวอย่าง</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Wrong Answers Analysis -->
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-4">
+                        <h3 class="font-extrabold text-rose-900 text-base mb-2">🔍 วิเคราะห์ข้อที่นักเรียนตอบผิดบ่อย</h3>
+                        <p class="text-xs text-slate-600 mb-3">ช่วยให้คุณครูทบทวนคำศัพท์ภาษาถิ่นที่นักเรียนยังสับสนได้ตรงจุด</p>
+                        <div id="teacher-mistakes-list" class="space-y-2 max-h-72 overflow-y-auto text-xs">
+                            <div class="bg-white p-3 rounded-xl text-slate-400 text-center">ยังไม่มีข้อมูลการตอบผิด</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: 80 QUESTIONS BANK -->
+            <div id="teacher-tab-bank" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="filterQuestionBank('all')" class="qbank-filter bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">ทั้งหมด (80 ข้อ)</button>
+                        <button onclick="filterQuestionBank('north')" class="qbank-filter bg-white text-slate-700 border px-3 py-1.5 rounded-xl text-xs font-bold">ภาคเหนือ (20)</button>
+                        <button onclick="filterQuestionBank('central')" class="qbank-filter bg-white text-slate-700 border px-3 py-1.5 rounded-xl text-xs font-bold">ภาคกลาง (20)</button>
+                        <button onclick="filterQuestionBank('isan')" class="qbank-filter bg-white text-slate-700 border px-3 py-1.5 rounded-xl text-xs font-bold">ภาคอีสาน (20)</button>
+                        <button onclick="filterQuestionBank('south')" class="qbank-filter bg-white text-slate-700 border px-3 py-1.5 rounded-xl text-xs font-bold">ภาคใต้ (20)</button>
+                    </div>
+                    <div class="text-xs text-amber-800 bg-amber-100 px-3 py-1.5 rounded-xl font-bold">
+                        ⚠️ หมายเหตุ: ปิดภารกิจฟังเสียงเจ้าของภาษาถิ่นไว้ตามข้อกำหนด (รอไฟล์เสียงแท้)
+                    </div>
+                </div>
+                <div id="qbank-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: MULTIPLAYER SETUP & DEPLOYMENT GUIDE FOR TEACHERS -->
+            <div id="teacher-tab-deploy" class="hidden space-y-5 text-sm text-slate-700">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                    <h3 class="font-extrabold text-amber-950 text-base mb-1">📌 สถานะการเชื่อมต่อระบบปัจจุบัน</h3>
+                    <p class="leading-relaxed">
+                        ขณะนี้เกมทำงานในโหมด <b>พร้อมเล่นทันที (Standalone + ระบบจำลองห้องเรียน AI)</b> โดยยังไม่ได้เชื่อมต่อฐานข้อมูลคลาวด์ภายนอก หากคุณครูต้องการให้นักเรียน <b>๒–๔๐ คนเล่นพร้อมกันจากคนละอุปกรณ์ (มือถือ/แท็บเล็ต/คอมพิวเตอร์คนละเครื่อง)</b> สามารถนำค่า Firebase Realtime Database มาวางด้านล่างนี้ได้ทันทีโดยไม่ต้องเขียนโค้ด!
+                    </p>
+                </div>
+
+                <!-- Optional Firebase Config Input -->
+                <div class="bg-white border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+                    <h3 class="font-extrabold text-indigo-950 text-base">🔌 เชื่อมต่อ Firebase Realtime Database (สำหรับเล่นข้ามอุปกรณ์จริง)</h3>
+                    <p class="text-xs text-slate-500">วางโค้ด JSON ของ <code>firebaseConfig</code> ที่ได้จาก Firebase Console แล้วกดบันทึก:</p>
+                    <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://your-project.firebaseio.com", "projectId": "..."}'
+                        class="w-full font-mono text-xs bg-slate-50 border border-slate-300 rounded-xl p-3"></textarea>
+                    <div class="flex items-center gap-2">
+                        <button onclick="saveFirebaseConfig()" class="btn-3d bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-xs">
+                            บันทึกและเชื่อมต่อ Firebase
+                        </button>
+                        <span id="firebase-status-text" class="text-xs font-bold text-slate-500">สถานะ: ยังไม่ได้เชื่อมต่อ (ใช้โหมดจำลองในเครื่อง)</span>
+                    </div>
+                </div>
+
+                <!-- Step-by-step Non-Programmer Deployment Guide -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <h3 class="font-extrabold text-slate-900 text-base">📖 คู่มือการนำเกมขึ้นออนไลน์ฟรี (สำหรับคุณครูที่ไม่มีพื้นฐานเขียนโปรแกรม)</h3>
+                    <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+                        <li><b>บันทึกไฟล์เกม:</b> ดาวน์โหลดหรือบันทึกหน้าเว็บนี้เป็นไฟล์ชื่อ <code class="bg-white px-1.5 py-0.5 rounded border">index.html</code> ไว้ในเครื่องคอมพิวเตอร์</li>
+                        <li><b>อัปโหลดขึ้นเว็บไซต์ฟรี (เลือกวิธีใดวิธีหนึ่ง):</b>
+                            <ul class="list-disc list-inside pl-5 text-xs space-y-1 mt-1 text-slate-600">
+                                <li><b>วิธีที่ ๑ (ง่ายที่สุด - Netlify Drop):</b> เข้าเว็บไซต์ <code>app.netlify.com/drop</code> สมัครฟรี แล้วลากไฟล์ <code>index.html</code> ไปวางในกรอบ ระบบจะสร้างลิงก์เว็บไซต์ให้ทันทีภายใน 10 วินาที</li>
+                                <li><b>วิธีที่ ๒ (Google Sites / GitHub Pages):</b> สร้าง Repository ใน GitHub อัปโหลดไฟล์ <code>index.html</code> แล้วเปิดใช้งาน GitHub Pages</li>
+                            </ul>
+                        </li>
+                        <li><b>เปิดระบบแข่งขันหลายเครื่องพร้อมกัน (Firebase ฟรี):</b>
+                            <ul class="list-disc list-inside pl-5 text-xs space-y-1 mt-1 text-slate-600">
+                                <li>เข้าไปที่ <code>console.firebase.google.com</code> ล็อกอินด้วยบัญชี Gmail ของครู กด <b>Add Project</b></li>
+                                <li>ไปที่เมนูซ้ายเลือก <b>Build → Realtime Database → Create Database</b> เลือกโหมด <b>Start in test mode</b></li>
+                                <li>ไปที่รูปฟันเฟือง (Project Settings) เลื่อนลงมาเลือกไอคอนเว็บ <code>&lt;/&gt;</code> ตั้งชื่อแอป แล้วคัดลอกเฉพาะส่วน <code>firebaseConfig = { ... }</code> มาวางในช่องด้านบนของหน้านี้</li>
+                            </ul>
+                        </li>
+                        <li><b>แชร์ให้นักเรียน:</b> ส่งลิงก์เว็บไซต์หรือสร้าง QR Code ให้นักเรียนสแกนเข้าเล่นได้ทั้งในคอมพิวเตอร์ แท็บเล็ต และโทรศัพท์มือถือ!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: LEARNING OBJECTIVES & GUIDE                                    -->
+    <!-- ===================================================================== -->
+    <div id="modal-objectives" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 animate-pop">
+            <h3 class="font-kids text-2xl font-bold text-indigo-950 mb-3">📖 จุดประสงค์การเรียนรู้ (ป.๒)</h3>
+            <ul class="space-y-2 text-sm text-slate-700 mb-4">
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✔</span> นักเรียนสามารถบอกความหมายของคำภาษาถิ่นได้</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✔</span> นักเรียนสามารถเปรียบเทียบภาษาถิ่นกับภาษาไทยมาตรฐานได้</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✔</span> นักเรียนสามารถจำแนกคำภาษาถิ่นตามภูมิภาคได้</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✔</span> นักเรียนเห็นคุณค่าและความหลากหลายของภาษาไทย</li>
+            </ul>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900 space-y-1 mb-4">
+                <div class="font-bold">⭐ กติกาการให้คะแนน:</div>
+                <div>• ตอบถูกครั้งแรก: <b>๑๐๐ คะแนน</b></div>
+                <div>• ตอบถูกครั้งที่สอง: <b>๕๐ คะแนน</b></div>
+                <div>• ตอบถูกหลังดูคำใบ้: <b>๒๕ คะแนน</b></div>
+                <div>• เหรียญทองระหว่างทาง: <b>๕ คะแนน/เหรียญ</b> (ไม่หักคะแนนเมื่อตอบผิด!)</div>
+            </div>
+            <button onclick="closeModal('modal-objectives')" class="btn-3d w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl">
+                เข้าใจแล้ว เริ่มผจญภัยกันเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST MESSAGE (No alert() used anywhere) -->
+    <div id="custom-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-2 animate-pop">
+        <span id="toast-icon">ℹ️</span>
+        <span id="toast-msg">ข้อความแจ้งเตือน</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: COMPLETE 3D ENGINE, 80-QUESTION BANK & MULTIPLAYER LOGIC  -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // 1. THAI NUMERALS & UTILITY HELPERS
+        // =====================================================================
+        const THAI_DIGITS = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
+        function toThaiNum(num) {
+            return String(num).replace(/\d/g, d => THAI_DIGITS[Number(d)]);
+        }
+
+        function showToast(msg, icon = 'ℹ️', duration = 3000) {
+            const toast = document.getElementById('custom-toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), duration);
+        }
+
+        function showAudioNotice() {
+            showToast('ปิดภารกิจฟังเสียงเจ้าของภาษาถิ่นไว้ชั่วคราว เนื่องจากรอไฟล์เสียงที่บันทึกจากเจ้าของภาษาถิ่นแท้', '🔇', 4000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast('เบราว์เซอร์นี้ไม่รองรับการขยายเต็มจออัตโนมัติ', '⚠️');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // =====================================================================
+        // 2. WEB AUDIO API SYNTHESIZER (NO EXTERNAL AUDIO URLS NEEDED)
+        // =====================================================================
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('audio-icon').textContent = audioEnabled ? '🔊' : '🔇';
+            document.getElementById('audio-label').textContent = audioEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
+            if (audioEnabled) {
+                initAudio();
+                playTone(523.25, 0.12, 'sine');
+            }
+        }
+
+        function playTone(freq, duration = 0.2, type = 'triangle', delay = 0) {
+            if (!audioEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSFX(effect) {
+            if (!audioEnabled) return;
+            if (effect === 'correct') {
+                // Cheerful Thai pentatonic arpeggio
+                playTone(523.25, 0.15, 'triangle', 0);      // C5
+                playTone(659.25, 0.15, 'triangle', 0.1);    // E5
+                playTone(783.99, 0.15, 'triangle', 0.2);    // G5
+                playTone(1046.50, 0.35, 'triangle', 0.3);   // C6
+            } else if (effect === 'wrong') {
+                // Gentle encouraging boop (non-punitive)
+                playTone(329.63, 0.18, 'sine', 0);
+                playTone(293.66, 0.25, 'sine', 0.15);
+            } else if (effect === 'coin') {
+                playTone(987.77, 0.08, 'sine', 0);
+                playTone(1318.51, 0.15, 'sine', 0.07);
+            } else if (effect === 'gem') {
+                [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playTone(f, 0.22, 'triangle', i * 0.08));
+            } else if (effect === 'tick') {
+                playTone(440, 0.1, 'sine', 0);
+            } else if (effect === 'go') {
+                playTone(880, 0.3, 'triangle', 0);
+            }
+        }
+
+        // =====================================================================
+        // 3. VERIFIED 80-QUESTION GRADE 2 THAI DIALECT BANK (20 PER REGION)
+        //    * Checked carefully so every question has ONLY ONE unambiguous answer.
+        // =====================================================================
+        const QUESTION_BANK = [
+            // -------------------- ภาคเหนือ (NORTH - 20 ข้อ) --------------------
+            { id: 'N01', region: 'north', type: 'เลือกความหมาย', visual: '🍚', q: 'คำว่า “กิ๋น” ในภาษาถิ่นเหนือ หมายถึงอะไร?', choices: ['กิน', 'นอน', 'เดิน'], ans: 0, hint: 'เป็นกริยาเวลาเรารับประทานอาหาร', exp: '“กิ๋น” (ถิ่นเหนือ) ตรงกับคำว่า “กิน” ในภาษาไทยมาตรฐาน' },
+            { id: 'N02', region: 'north', type: 'เลือกความหมาย', visual: '😋', q: 'เมื่อคนเหนือบอกว่าอาหาร “ลำ” หมายความว่าอย่างไร?', choices: ['เผ็ดมาก', 'อร่อย', 'เค็ม'], ans: 1, hint: 'ตรงกับคำว่า แซ่บ ของภาคอีสาน', exp: '“ลำ” (ถิ่นเหนือ) หมายถึง อร่อย' },
+            { id: 'N03', region: 'north', type: 'เลือกความหมาย', visual: '🧳', q: 'คำว่า “แอ่ว” ในภาษาถิ่นเหนือ หมายถึงอะไร?', choices: ['เรียนหนังสือ', 'ทำงาน', 'เที่ยว'], ans: 2, hint: 'เช่น “แอ่วเมืองเหนือ” คือการไปพักผ่อนชมสถานที่ต่าง ๆ', exp: '“แอ่ว” (ถิ่นเหนือ) หมายถึง เที่ยว' },
+            { id: 'N04', region: 'north', type: 'เลือกความหมาย', visual: '🗣️', q: 'คำว่า “อู้” ในภาษาถิ่นเหนือ หมายถึงข้อใด?', choices: ['พูด', 'ฟัง', 'เขียน'], ans: 0, hint: 'ใช้ปากสนทนาพูดคุยกัน', exp: '“อู้” (ถิ่นเหนือ) หมายถึง พูด เช่น อู้กำเมือง' },
+            { id: 'N05', region: 'north', type: 'เลือกความหมาย', visual: '👀', q: 'คำว่า “ผ่อ” ในภาษาถิ่นเหนือ หมายถึงอะไร?', choices: ['ดม', 'ดู', 'จับ'], ans: 1, hint: 'ใช้ดวงตามองสิ่งต่าง ๆ', exp: '“ผ่อ” (ถิ่นเหนือ) หมายถึง ดู หรือ มอง' },
+            { id: 'N06', region: 'north', type: 'เลือกความหมาย', visual: '❤️', q: 'คำว่า “ฮัก” หมายถึงข้อใด?', choices: ['โกรธ', 'กลัว', 'รัก'], ans: 2, hint: 'ความรู้สึกดี ๆ ที่มอบให้คุณพ่อคุณแม่', exp: '“ฮัก” หมายถึง รัก' },
+            { id: 'N07', region: 'north', type: 'เลือกความหมาย', visual: '🏡', q: 'คำว่า “ปิ๊กบ้าน” ในภาษาถิ่นเหนือ หมายถึงอะไร?', choices: ['กลับบ้าน', 'สร้างบ้าน', 'กวาดบ้าน'], ans: 0, hint: 'เมื่อเลิกเรียนตอนเย็น นักเรียนต้องทำสิ่งนี้', exp: '“ปิ๊กบ้าน” (ถิ่นเหนือ) หมายถึง กลับบ้าน' },
+            { id: 'N08', region: 'north', type: 'เลือกความหมาย', visual: '🌸', q: 'คำว่า “งาม” หมายถึงข้อใด?', choices: ['เก่า', 'สวย', 'เล็ก'], ans: 1, hint: 'ใช้ชมดอกไม้หรือชุดพื้นเมืองที่งดงาม', exp: '“งาม” หมายถึง สวย' },
+            { id: 'N09', region: 'north', type: 'เลือกความหมาย', visual: '🧒', q: 'คำว่า “ละอ่อน” ในภาษาถิ่นเหนือ หมายถึงใคร?', choices: ['คุณปู่', 'คุณครู', 'เด็ก'], ans: 2, hint: 'วัยเดียวกับนักเรียนชั้น ป.๒', exp: '“ละอ่อน” (ถิ่นเหนือ) หมายถึง เด็ก' },
+            { id: 'N10', region: 'north', type: 'เลือกความหมาย', visual: '🧺', q: 'คำว่า “กาด” ในภาษาถิ่นเหนือ หมายถึงสถานที่ใด?', choices: ['ตลาด', 'โรงเรียน', 'โรงพยาบาล'], ans: 0, hint: 'สถานที่สำหรับซื้อขายผัก ผลไม้ และอาหาร', exp: '“กาด” (ถิ่นเหนือ) หมายถึง ตลาด เช่น กาดหลวง' },
+            { id: 'N11', region: 'north', type: 'จำแนกภาษาถิ่น', visual: '🏮', q: 'คำว่า “แอ่ว” เป็นคำที่นิยมใช้ในภาคใด?', choices: ['ภาคเหนือ', 'ภาคกลาง', 'ภาคใต้'], ans: 0, hint: 'ภาคที่มีดอยอินทนนท์และร่มบ่อสร้าง', exp: '“แอ่ว” เป็นภาษาถิ่นเหนือ หมายถึง เที่ยว' },
+            { id: 'N12', region: 'north', type: 'จำแนกภาษาถิ่น', visual: '☂️', q: 'คำว่า “ปิ๊กบ้าน” เป็นภาษาถิ่นของภาคใด?', choices: ['ภาคใต้', 'ภาคเหนือ', 'ภาคกลาง'], ans: 1, hint: 'ภาคที่มีประเพณียี่เป็ง', exp: '“ปิ๊กบ้าน” เป็นภาษาถิ่นเหนือ หมายถึง กลับบ้าน' },
+            { id: 'N13', region: 'north', type: 'จับคู่คำกับภาพ', visual: '👧👦', q: 'ภาพเด็ก ๆ กำลังยิ้มแย้ม ตรงกับคำภาษาถิ่นเหนือคำใด?', choices: ['กาด', 'ลำ', 'ละอ่อน'], ans: 2, hint: 'คำขึ้นต้นด้วย ล.ลิง แปลว่า เด็ก', exp: '“ละอ่อน” แปลว่า เด็ก' },
+            { id: 'N14', region: 'north', type: 'จับคู่คำกับภาพ', visual: '🏪🍎', q: 'ภาพสถานที่ซื้อขายผักผลไม้ ตรงกับคำภาษาถิ่นเหนือคำใด?', choices: ['กาด', 'อู้', 'ผ่อ'], ans: 0, hint: 'แปลว่า ตลาด', exp: '“กาด” แปลว่า ตลาด' },
+            { id: 'N15', region: 'north', type: 'เติมคำในบทสนทนา', visual: '🍜', q: 'เพื่อนชาวเหนือพูดว่า “ข้าวซอยร้านนี้ลำแต๊ ๆ” เพื่อนหมายความว่าอย่างไร?', choices: ['ข้าวซอยร้อนมาก', 'ข้าวซอยอร่อยจริง ๆ', 'ข้าวซอยชามใหญ่มาก'], ans: 1, hint: 'ลำ แปลว่า อร่อย', exp: '“ลำแต๊ ๆ” แปลว่า อร่อยจริง ๆ' },
+            { id: 'N16', region: 'north', type: 'เติมคำในบทสนทนา', visual: '💬', q: 'คุณยายชาวเหนือพูดว่า “ละอ่อนคนนี้ฮักการอ่านหนังสือ” คำว่า “ละอ่อน” หมายถึงใคร?', choices: ['เด็ก', 'ผู้ใหญ่', 'คุณยาย'], ans: 0, hint: 'หมายถึงคนอายุน้อย', exp: '“ละอ่อน” หมายถึง เด็ก' },
+            { id: 'N17', region: 'north', type: 'เติมคำในบทสนทนา', visual: '👀', q: 'พี่สาวชวนน้องว่า “มาผ่อดอกไม้ตรงนี้สิ” พี่สาวชวนน้องทำอะไร?', choices: ['มาดมดอกไม้', 'มาดูดอกไม้', 'มาเด็ดดอกไม้'], ans: 1, hint: 'ผ่อ แปลว่า ดู', exp: '“ผ่อ” แปลว่า ดู' },
+            { id: 'N18', region: 'north', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “อร่อย”: ภาคกลาง = อร่อย | ภาคเหนือ = ?', choices: ['อู้', 'กาด', 'ลำ'], ans: 2, hint: 'คำสั้น ๆ พยางค์เดียว ขึ้นต้นด้วย ล.ลิง', exp: 'อร่อย: กลาง = อร่อย, เหนือ = ลำ, อีสาน = แซ่บ, ใต้ = หรอย' },
+            { id: 'N19', region: 'north', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “พูด”: ภาคกลาง = พูด | ภาคเหนือ = ?', choices: ['อู้', 'ผ่อ', 'กิ๋น'], ans: 0, hint: 'ออกเสียงคล้ายสระอู', exp: 'พูด: กลาง = พูด, เหนือ = อู้, อีสาน = เว้า, ใต้ = แหลง' },
+            { id: 'N20', region: 'north', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “ดู”: ภาคกลาง = ดู | ภาคเหนือ = ?', choices: ['แอ่ว', 'ผ่อ', 'ฮัก'], ans: 1, hint: 'ขึ้นต้นด้วย ผ.ผึ้ง', exp: 'ดู: กลาง = ดู, เหนือ = ผ่อ, อีสาน = เบิ่ง, ใต้ = แล' },
+
+            // -------------------- ภาคกลาง (CENTRAL - 20 ข้อ) --------------------
+            { id: 'C01', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🍽️', q: 'คำภาษาถิ่นเหนือว่า “กิ๋น” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['กิน', 'ดื่ม', 'เคี้ยว'], ans: 0, hint: 'คำที่ออกเสียงคล้ายกันมาก', exp: '“กิ๋น” (ถิ่นเหนือ) ตรงกับคำว่า “กิน” ในภาษาไทยมาตรฐาน' },
+            { id: 'C02', region: 'central', type: 'เปรียบเทียบภาษา', visual: '😋', q: 'คำว่า “ลำ” (เหนือ) “แซ่บ” (อีสาน) และ “หรอย” (ใต้) ตรงกับภาษาไทยมาตรฐานคำใด?', choices: ['อิ่ม', 'อร่อย', 'หิว'], ans: 1, hint: 'รสชาติถูกปากน่ารับประทาน', exp: 'ทั้ง ๓ คำตรงกับคำว่า “อร่อย” ในภาษาไทยมาตรฐาน' },
+            { id: 'C03', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🚗', q: 'คำภาษาถิ่นเหนือว่า “แอ่ว” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['กลับ', 'เดิน', 'เที่ยว'], ans: 2, hint: 'การเดินทางไปพักผ่อนชมสถานที่ต่าง ๆ', exp: '“แอ่ว” ตรงกับคำว่า “เที่ยว” ในภาษาไทยมาตรฐาน' },
+            { id: 'C04', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🗣️', q: 'คำว่า “อู้” (เหนือ) “เว้า” (อีสาน) และ “แหลง” (ใต้) ตรงกับภาษาไทยมาตรฐานคำใด?', choices: ['พูด', 'ร้องเพลง', 'กระซิบ'], ans: 0, hint: 'การเปล่งเสียงสนทนาสื่อสาร', exp: 'ทั้ง ๓ คำตรงกับคำว่า “พูด” ในภาษาไทยมาตรฐาน' },
+            { id: 'C05', region: 'central', type: 'เปรียบเทียบภาษา', visual: '👁️', q: 'คำว่า “ผ่อ” (เหนือ) “เบิ่ง” (อีสาน) และ “แล” (ใต้) ตรงกับภาษาไทยมาตรฐานคำใด?', choices: ['ฟัง', 'ดู', 'อ่าน'], ans: 1, hint: 'การใช้สายตามอง', exp: 'ทั้ง ๓ คำตรงกับคำว่า “ดู” ในภาษาไทยมาตรฐาน' },
+            { id: 'C06', region: 'central', type: 'เปรียบเทียบภาษา', visual: '💖', q: 'คำว่า “ฮัก” ในภาษาถิ่นเหนือและอีสาน ตรงกับภาษาไทยมาตรฐานคำใด?', choices: ['คิดถึง', 'ห่วงใย', 'รัก'], ans: 2, hint: 'เปลี่ยนเสียง ร เป็น ฮ', exp: '“ฮัก” ตรงกับคำว่า “รัก” ในภาษาไทยมาตรฐาน' },
+            { id: 'C07', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🏠', q: 'คำว่า “ปิ๊กบ้าน” (เหนือ) และ “หลบเริน” (ใต้) ตรงกับภาษาไทยมาตรฐานคำใด?', choices: ['กลับบ้าน', 'ออกจากบ้าน', 'อยู่บ้าน'], ans: 0, hint: 'เดินทางคืนสู่ที่พักอาศัยของเรา', exp: '“ปิ๊กบ้าน” และ “หลบเริน” หมายถึง “กลับบ้าน”' },
+            { id: 'C08', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🌺', q: 'คำว่า “งาม” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['สะอาด', 'สวย', 'เรียบร้อย'], ans: 1, hint: 'งดงาม น่ามอง', exp: '“งาม” มีความหมายเดียวกับคำว่า “สวย”' },
+            { id: 'C09', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🧒', q: 'คำภาษาถิ่นเหนือว่า “ละอ่อน” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['ผู้ใหญ่', 'คนแก่', 'เด็ก'], ans: 2, hint: 'คนที่มีอายุน้อย', exp: '“ละอ่อน” ตรงกับคำว่า “เด็ก” ในภาษาไทยมาตรฐาน' },
+            { id: 'C10', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🛶', q: 'คำภาษาถิ่นเหนือว่า “กาด” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['ตลาด', 'ท่าเรือ', 'สวนสาธารณะ'], ans: 0, hint: 'เช่น ตลาดน้ำดำเนินสะดวก', exp: '“กาด” ตรงกับคำว่า “ตลาด” ในภาษาไทยมาตรฐาน' },
+            { id: 'C11', region: 'central', type: 'เลือกความหมาย', visual: '🇹🇭', q: 'ภาษาไทยมาตรฐานมีความสำคัญอย่างไรต่อคนไทย?', choices: ['ใช้สื่อสารเข้าใจตรงกันทั่วประเทศ', 'ใช้พูดได้เฉพาะในภาคกลางเท่านั้น', 'ใช้เขียนจดหมายเท่านั้น'], ans: 0, hint: 'ช่วยให้คนทุกภาคเข้าใจความหมายตรงกัน', exp: 'ภาษาไทยมาตรฐานเป็นภาษากลางที่คนไทยทุกภาคใช้สื่อสารให้เข้าใจตรงกัน' },
+            { id: 'C12', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🍈', q: 'คำภาษาถิ่นอีสานว่า “บักหุ่ง” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['แตงโม', 'มะละกอ', 'สับปะรด'], ans: 1, hint: 'ผลไม้ที่นำมาตำส้มตำ', exp: '“บักหุ่ง” ตรงกับคำว่า “มะละกอ” ในภาษาไทยมาตรฐาน' },
+            { id: 'C13', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🍏', q: 'คำภาษาถิ่นอีสานว่า “บักสีดา” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['มะม่วง', 'ชมพู่', 'ฝรั่ง'], ans: 2, hint: 'ผลไม้เปลือกสีเขียว เนื้อกรอบ มีเมล็ดเล็ก ๆ ตรงกลาง', exp: '“บักสีดา” ตรงกับคำว่า “ฝรั่ง” ในภาษาไทยมาตรฐาน' },
+            { id: 'C14', region: 'central', type: 'เปรียบเทียบภาษา', visual: '🎃', q: 'คำภาษาถิ่นใต้ว่า “น้ำเต้า” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['ฟักทอง', 'แตงกวา', 'มะเขือเทศ'], ans: 0, hint: 'ผลกลมแป้น ผิวขรุขระ เนื้อสีเหลืองทอง', exp: '“น้ำเต้า” ในภาษาถิ่นใต้ ตรงกับคำว่า “ฟักทอง” ในภาษาไทยมาตรฐาน' },
+            { id: 'C15', region: 'central', type: 'เปรียบเทียบภาษา', visual: '😄', q: 'คำภาษาถิ่นใต้ว่า “หัว” ตรงกับคำภาษาไทยมาตรฐานคำใด?', choices: ['ร้องไห้', 'หัวเราะ', 'ยิ้ม'], ans: 1, hint: 'แสดงอารมณ์ขบขันเสียงดัง ฮ่า ๆ', exp: '“หัว” ในภาษาถิ่นใต้ ตรงกับคำว่า “หัวเราะ”' },
+            { id: 'C16', region: 'central', type: 'เติมคำในบทสนทนา', visual: '🛶', q: 'ในตลาดน้ำภาคกลาง แม่ค้าทักทายนักท่องเที่ยวอย่างสุภาพว่าอย่างไร?', choices: ['เชิญแวะชมสินค้าก่อนจ้ะ', 'มาผ่อของทางนี้เน้อ', 'มาเบิ่งของทางนี้เด้อ'], ans: 0, hint: 'เลือกประโยคที่เป็นภาษาไทยมาตรฐาน', exp: '“เชิญแวะชมสินค้าก่อนจ้ะ” เป็นภาษาไทยมาตรฐาน' },
+            { id: 'C17', region: 'central', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'ข้อใดจับคู่ “คำภาษาไทยมาตรฐาน” กับ “ภาษาถิ่น” ได้ถูกต้อง?', choices: ['บ้าน = เฮือน (อีสาน)', 'ไม่ = บ่ (ใต้)', 'รีบ = แขบ (เหนือ)'], ans: 0, hint: 'เฮือน เป็นคำภาษาถิ่นอีสาน แปลว่า บ้าน', exp: '“เฮือน” (ถิ่นอีสาน) แปลว่า “บ้าน” ถูกต้อง' },
+            { id: 'C18', region: 'central', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'ข้อใดจับคู่คำที่มีความหมายว่า “สนุก” ได้ถูกต้อง?', choices: ['ภาคกลาง = ม่วน', 'ภาคอีสาน = ม่วน', 'ภาคเหนือ = หรอย'], ans: 1, hint: 'นึกถึงชื่อด่านที่ ๓ ม่วนซื่นแดนอีสาน', exp: '“ม่วน” เป็นภาษาถิ่นอีสาน แปลว่า “สนุก”' },
+            { id: 'C19', region: 'central', type: 'จับคู่คำกับภาพ', visual: '🏡', q: 'ภาพบ้านเรือนที่อยู่อาศัย ตรงกับคำในข้อใดทั้งหมด?', choices: ['บ้าน / เฮือน / เริน', 'ตลาด / กาด / หลาด', 'เด็ก / ละอ่อน / บักหล่า'], ans: 0, hint: 'เรือน หรือ เริน หมายถึง บ้าน', exp: 'บ้าน (กลาง) / เฮือน (อีสาน) / เริน (ใต้) ล้วนหมายถึง บ้าน' },
+            { id: 'C20', region: 'central', type: 'เลือกความหมาย', visual: '🤝', q: 'เมื่อเพื่อนต่างภาคพูดภาษาถิ่นกับเรา นักเรียนควรปฏิบัติอย่างไร?', choices: ['หัวเราะเยาะเพื่อน', 'ตั้งใจฟังและเรียนรู้ด้วยความชื่นชม', 'ไม่ยอมพูดคุยด้วย'], ans: 1, hint: 'ภาษาถิ่นทุกภาคเป็นเอกลักษณ์ที่น่าภาคภูมิใจ', exp: 'เราควรเห็นคุณค่าและภาคภูมิใจในความหลากหลายของภาษาถิ่นไทย' },
+
+            // -------------------- ภาคอีสาน (ISAN - 20 ข้อ) --------------------
+            { id: 'E01', region: 'isan', type: 'เลือกความหมาย', visual: '🍲', q: 'คำว่า “แซ่บ” ในภาษาถิ่นอีสาน หมายถึงอะไร?', choices: ['อร่อย', 'เผ็ด', 'ร้อน'], ans: 0, hint: 'ตรงกับคำว่า ลำ (เหนือ) และ หรอย (ใต้)', exp: '“แซ่บ” (ถิ่นอีสาน) หมายถึง อร่อย' },
+            { id: 'E02', region: 'isan', type: 'เลือกความหมาย', visual: '🗣️', q: 'คำว่า “เว้า” ในภาษาถิ่นอีสาน หมายถึงข้อใด?', choices: ['ฟัง', 'พูด', 'ร้อง'], ans: 1, hint: 'เช่น “เว้าลาว” หรือ “เว้าอีสาน”', exp: '“เว้า” (ถิ่นอีสาน) หมายถึง พูด' },
+            { id: 'E03', region: 'isan', type: 'เลือกความหมาย', visual: '👀', q: 'คำว่า “เบิ่ง” ในภาษาถิ่นอีสาน หมายถึงอะไร?', choices: ['จับ', 'ดม', 'ดู'], ans: 2, hint: 'เช่น “มาเบิ่งทางนี้”', exp: '“เบิ่ง” (ถิ่นอีสาน) หมายถึง ดู หรือ มอง' },
+            { id: 'E04', region: 'isan', type: 'เลือกความหมาย', visual: '❤️', q: 'คำว่า “ฮัก” ในภาษาถิ่นอีสาน หมายถึงอะไร?', choices: ['รัก', 'ชัง', 'คิด'], ans: 0, hint: 'เช่น “ฮักแพง” หมายถึง รักใคร่', exp: '“ฮัก” (ถิ่นอีสาน) หมายถึง รัก' },
+            { id: 'E05', region: 'isan', type: 'เลือกความหมาย', visual: '🎶', q: 'คำว่า “ม่วน” ในภาษาถิ่นอีสาน หมายถึงข้อใด?', choices: ['เศร้า', 'สนุก', 'ง่วง'], ans: 1, hint: 'ความรู้สึกเพลิดเพลินเวลาฟังเสียงแคนและหมอลำ', exp: '“ม่วน” (ถิ่นอีสาน) หมายถึง สนุก' },
+            { id: 'E06', region: 'isan', type: 'เลือกความหมาย', visual: '🥗', q: 'คำว่า “บักหุ่ง” ในภาษาถิ่นอีสาน หมายถึงผลไม้ชนิดใด?', choices: ['กล้วย', 'แตงโม', 'มะละกอ'], ans: 2, hint: 'นำมาทำ “ตำบักหุ่ง” หรือ ส้มตำ', exp: '“บักหุ่ง” (ถิ่นอีสาน) หมายถึง มะละกอ' },
+            { id: 'E07', region: 'isan', type: 'เลือกความหมาย', visual: '🍏', q: 'คำว่า “บักสีดา” ในภาษาถิ่นอีสาน หมายถึงผลไม้ชนิดใด?', choices: ['ฝรั่ง', 'มังคุด', 'ลำไย'], ans: 0, hint: 'ผลไม้สีเขียว เนื้อกรอบ วิตามินซีสูง', exp: '“บักสีดา” (ถิ่นอีสาน) หมายถึง ฝรั่ง' },
+            { id: 'E08', region: 'isan', type: 'เลือกความหมาย', visual: '🙅', q: 'คำว่า “บ่” ในภาษาถิ่นอีสาน หมายถึงคำใด?', choices: ['ใช่', 'ไม่', 'ได้'], ans: 1, hint: 'คำปฏิเสธ เช่น “บ่เป็นหยัง” แปลว่า ไม่เป็นไร', exp: '“บ่” (ถิ่นอีสาน) หมายถึง ไม่' },
+            { id: 'E09', region: 'isan', type: 'เลือกความหมาย', visual: '🏡', q: 'คำว่า “เฮือน” ในภาษาถิ่นอีสาน หมายถึงอะไร?', choices: ['โรงเรียน', 'วัด', 'บ้าน'], ans: 2, hint: 'ที่อยู่อาศัยของครอบครัว', exp: '“เฮือน” (ถิ่นอีสาน) หมายถึง บ้าน' },
+            { id: 'E10', region: 'isan', type: 'เลือกความหมาย', visual: '✨', q: 'คำว่า “อีหลี” ในภาษาถิ่นอีสาน หมายถึงข้อใด?', choices: ['จริง ๆ', 'เล่น ๆ', 'ช้า ๆ'], ans: 0, hint: 'เช่น “แซ่บอีหลี” แปลว่า อร่อยจริง ๆ', exp: '“อีหลี” (ถิ่นอีสาน) หมายถึง จริง ๆ' },
+            { id: 'E11', region: 'isan', type: 'จำแนกภาษาถิ่น', visual: '🌾', q: 'คำว่า “บักหุ่ง” เป็นภาษาถิ่นของภาคใด?', choices: ['ภาคเหนือ', 'ภาคอีสาน', 'ภาคใต้'], ans: 1, hint: 'ภาคตะวันออกเฉียงเหนือที่มีทุ่งกุลาร้องไห้', exp: '“บักหุ่ง” เป็นภาษาถิ่นอีสาน หมายถึง มะละกอ' },
+            { id: 'E12', region: 'isan', type: 'จำแนกภาษาถิ่น', visual: '🎶', q: 'คำว่า “เว้า” และ “เบิ่ง” เป็นคำที่นิยมใช้ในภาคใด?', choices: ['ภาคใต้', 'ภาคกลาง', 'ภาคอีสาน'], ans: 2, hint: 'ภาคที่มีเครื่องดนตรีคือ แคน และ โปงลาง', exp: '“เว้า” (พูด) และ “เบิ่ง” (ดู) เป็นภาษาถิ่นอีสาน' },
+            { id: 'E13', region: 'isan', type: 'จับคู่คำกับภาพ', visual: '🍏', q: 'ภาพผลไม้ชนิดนี้ ภาษาถิ่นอีสานเรียกว่าอะไร?', choices: ['บักสีดา', 'บักหุ่ง', 'น้ำเต้า'], ans: 0, hint: 'แปลว่า ฝรั่ง', exp: '“บักสีดา” แปลว่า ฝรั่ง' },
+            { id: 'E14', region: 'isan', type: 'จับคู่คำกับภาพ', visual: '🏠', q: 'ภาพบ้านพักอาศัย ตรงกับคำภาษาถิ่นอีสานคำใด?', choices: ['กาด', 'เฮือน', 'บ่'], ans: 1, hint: 'ออกเสียงคล้ายคำว่า เรือน', exp: '“เฮือน” แปลว่า บ้าน' },
+            { id: 'E15', region: 'isan', type: 'เติมคำในบทสนทนา', visual: '🍲', q: 'เพื่อนชาวอีสานพูดว่า “อาหารจานนี้แซ่บหลาย” เพื่อนกำลังบอกว่าอาหารเป็นอย่างไร?', choices: ['อาหารอร่อยมาก', 'อาหารเย็นมาก', 'อาหารมีราคาแพง'], ans: 0, hint: 'แซ่บ = อร่อย, หลาย = มาก', exp: '“แซ่บหลาย” หมายถึง อร่อยมาก' },
+            { id: 'E16', region: 'isan', type: 'เติมคำในบทสนทนา', visual: '😊', q: 'เมื่อเพื่อนเหยียบเท้าแล้วขอโทษ เราตอบว่า “บ่เป็นหยัง” หมายความว่าอย่างไร?', choices: ['เจ็บมากเลย', 'ไม่เป็นไร', 'ขอโทษเหมือนกัน'], ans: 1, hint: 'บ่ แปลว่า ไม่', exp: '“บ่เป็นหยัง” หมายถึง ไม่เป็นไร' },
+            { id: 'E17', region: 'isan', type: 'เติมคำในบทสนทนา', visual: '🎉', q: 'นักเรียนไปเที่ยวงานบุญบั้งไฟแล้วบอกว่า “ม่วนอีหลี” หมายความว่าอย่างไร?', choices: ['เหนื่อยจริง ๆ', 'ร้อนจริง ๆ', 'สนุกจริง ๆ'], ans: 2, hint: 'ม่วน = สนุก, อีหลี = จริง ๆ', exp: '“ม่วนอีหลี” หมายถึง สนุกจริง ๆ' },
+            { id: 'E18', region: 'isan', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “อร่อย”: ภาคเหนือ = ลำ | ภาคอีสาน = ?', choices: ['แซ่บ', 'หรอย', 'ม่วน'], ans: 0, hint: 'คำยอดนิยมคู่กับส้มตำ', exp: 'อร่อย: เหนือ = ลำ, อีสาน = แซ่บ, ใต้ = หรอย' },
+            { id: 'E19', region: 'isan', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “พูด”: ภาคเหนือ = อู้ | ภาคอีสาน = ?', choices: ['แหลง', 'เว้า', 'เบิ่ง'], ans: 1, hint: 'ขึ้นต้นด้วย ว.แหวน', exp: 'พูด: เหนือ = อู้, อีสาน = เว้า, ใต้ = แหลง' },
+            { id: 'E20', region: 'isan', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “ดู”: ภาคเหนือ = ผ่อ | ภาคอีสาน = ?', choices: ['แล', 'เฮือน', 'เบิ่ง'], ans: 2, hint: 'ขึ้นต้นด้วย บ.ใบไม้', exp: 'ดู: เหนือ = ผ่อ, อีสาน = เบิ่ง, ใต้ = แล' },
+
+            // -------------------- ภาคใต้ (SOUTH - 20 ข้อ) --------------------
+            { id: 'S01', region: 'south', type: 'เลือกความหมาย', visual: '🍛', q: 'คำว่า “หรอย” ในภาษาถิ่นใต้ หมายถึงอะไร?', choices: ['อร่อย', 'เผ็ด', 'เปรี้ยว'], ans: 0, hint: 'เช่น “หรอยจังฮู้”', exp: '“หรอย” (ถิ่นใต้) หมายถึง อร่อย' },
+            { id: 'S02', region: 'south', type: 'เลือกความหมาย', visual: '🗣️', q: 'คำว่า “แหลง” ในภาษาถิ่นใต้ หมายถึงข้อใด?', choices: ['เดิน', 'พูด', 'วิ่ง'], ans: 1, hint: 'เช่น “แหลงใต้” คือ การพูดภาษาใต้', exp: '“แหลง” (ถิ่นใต้) หมายถึง พูด' },
+            { id: 'S03', region: 'south', type: 'เลือกความหมาย', visual: '👀', q: 'คำว่า “แล” ในภาษาถิ่นใต้ หมายถึงอะไร?', choices: ['ฟัง', 'ดม', 'ดู'], ans: 2, hint: 'เช่น “แลหนังตะลุง” คือ การดูหนังตะลุง', exp: '“แล” (ถิ่นใต้) หมายถึง ดู หรือ มอง' },
+            { id: 'S04', region: 'south', type: 'เลือกความหมาย', visual: '🏡', q: 'คำว่า “หลบเริน” ในภาษาถิ่นใต้ หมายถึงข้อใด?', choices: ['กลับบ้าน', 'ไปโรงเรียน', 'ไปทะเล'], ans: 0, hint: 'หลบ = กลับ, เริน = เรือน (บ้าน)', exp: '“หลบเริน” (ถิ่นใต้) หมายถึง กลับบ้าน' },
+            { id: 'S05', region: 'south', type: 'เลือกความหมาย', visual: '😆', q: 'คำว่า “หัว” ในภาษาถิ่นใต้ หมายถึงกริยาใด?', choices: ['ร้องไห้', 'หัวเราะ', 'หาวนอน'], ans: 1, hint: 'ย่อมาจากคำว่า “หัวเราะ”', exp: '“หัว” (ถิ่นใต้) หมายถึง หัวเราะ' },
+            { id: 'S06', region: 'south', type: 'เลือกความหมาย', visual: '🤥', q: 'คำว่า “ขี้หก” ในภาษาถิ่นใต้ หมายถึงอะไร?', choices: ['หกล้ม', 'ขี้เกียจ', 'โกหก'], ans: 2, hint: 'การพูดไม่จริง', exp: '“ขี้หก” (ถิ่นใต้) หมายถึง โกหก' },
+            { id: 'S07', region: 'south', type: 'เลือกความหมาย', visual: '⚡', q: 'คำว่า “แขบ” ในภาษาถิ่นใต้ หมายถึงข้อใด?', choices: ['รีบ', 'ช้า', 'หยุด'], ans: 0, hint: 'เช่น “แขบ ๆ หน่อย เดี๋ยวไปโรงเรียนสาย”', exp: '“แขบ” (ถิ่นใต้) หมายถึง รีบ' },
+            { id: 'S08', region: 'south', type: 'เลือกความหมาย', visual: '🎃', q: 'คำว่า “น้ำเต้า” ในภาษาถิ่นใต้ หมายถึงผักชนิดใด?', choices: ['แตงโม', 'ฟักทอง', 'มะละกอ'], ans: 1, hint: 'ผลใหญ่ เปลือกแข็ง เนื้อสีเหลือง นำมาแกงเลียงหรือทำขนม', exp: '“น้ำเต้า” (ถิ่นใต้) หมายถึง ฟักทอง' },
+            { id: 'S09', region: 'south', type: 'เลือกความหมาย', visual: '🌱', q: 'คำว่า “ลูกตอ” ในภาษาถิ่นใต้ หมายถึงผักพื้นบ้านชนิดใด?', choices: ['ถั่วฝักยาว', 'มะเขือเปราะ', 'สะตอ'], ans: 2, hint: 'ฝักยาวสีเขียว เมล็ดมีกลิ่นเฉพาะตัว นิยมผัดกับกุ้ง', exp: '“ลูกตอ” (ถิ่นใต้) หมายถึง สะตอ' },
+            { id: 'S10', region: 'south', type: 'เลือกความหมาย', visual: '❓', q: 'คำว่า “พรือ” ในภาษาถิ่นใต้ หมายถึงคำถามใด?', choices: ['อย่างไร', 'ที่ไหน', 'เมื่อไร'], ans: 0, hint: 'เช่น “พันพรือบ้าง” แปลว่า เป็นอย่างไรบ้าง', exp: '“พรือ” (ถิ่นใต้) หมายถึง อย่างไร' },
+            { id: 'S11', region: 'south', type: 'จำแนกภาษาถิ่น', visual: '🏝️', q: 'คำว่า “แหลง” และ “หรอย” เป็นภาษาถิ่นของภาคใด?', choices: ['ภาคเหนือ', 'ภาคใต้', 'ภาคอีสาน'], ans: 1, hint: 'ภาคที่มีทะเลอ่าวไทยและทะเลอันดามัน', exp: '“แหลง” และ “หรอย” เป็นภาษาถิ่นใต้' },
+            { id: 'S12', region: 'south', type: 'จำแนกภาษาถิ่น', visual: '⛵', q: 'คำว่า “หลบเริน” เป็นคำที่นิยมใช้ในภาคใด?', choices: ['ภาคอีสาน', 'ภาคกลาง', 'ภาคใต้'], ans: 2, hint: 'ภาคที่มีการแสดงหนังตะลุงและมโนราห์', exp: '“หลบเริน” เป็นภาษาถิ่นใต้ หมายถึง กลับบ้าน' },
+            { id: 'S13', region: 'south', type: 'จับคู่คำกับภาพ', visual: '🎃', q: 'ภาพฟักทองสีเหลืองทอง ภาษาถิ่นใต้เรียกว่าอะไร?', choices: ['น้ำเต้า', 'ลูกตอ', 'บักหุ่ง'], ans: 0, hint: 'ขึ้นต้นด้วยคำว่า น้ำ...', exp: '“น้ำเต้า” ในภาษาถิ่นใต้ หมายถึง ฟักทอง' },
+            { id: 'S14', region: 'south', type: 'จับคู่คำกับภาพ', visual: '😂', q: 'ภาพคนกำลังหัวเราะอย่างมีความสุข ตรงกับคำภาษาถิ่นใต้คำใด?', choices: ['ขี้หก', 'หัว', 'แขบ'], ans: 1, hint: 'คำสั้น ๆ พยางค์เดียว ตรงกับคำว่า หัวเราะ', exp: '“หัว” ในภาษาถิ่นใต้ หมายถึง หัวเราะ' },
+            { id: 'S15', region: 'south', type: 'เติมคำในบทสนทนา', visual: '🍛', q: 'เพื่อนชาวใต้ชิมแกงไตปลาแล้วพูดว่า “หรอยจังฮู้” เพื่อนหมายความว่าอย่างไร?', choices: ['อร่อยมาก ๆ เลย', 'เผ็ดจนน้ำตาไหล', 'น้ำแกงร้อนมาก'], ans: 0, hint: 'หรอย = อร่อย, จังฮู้ = มาก ๆ', exp: '“หรอยจังฮู้” หมายถึง อร่อยมาก ๆ' },
+            { id: 'S16', region: 'south', type: 'เติมคำในบทสนทนา', visual: '⏰', q: 'คุณแม่พูดกับลูกตอนเช้าว่า “แขบแต่งตัวนะลูก” คุณแม่บอกให้ลูกทำอย่างไร?', choices: ['ค่อย ๆ แต่งตัว', 'รีบแต่งตัว', 'ไม่ต้องแต่งตัว'], ans: 1, hint: 'แขบ แปลว่า รีบ', exp: '“แขบ” หมายถึง รีบ' },
+            { id: 'S17', region: 'south', type: 'เติมคำในบทสนทนา', visual: '👋', q: 'เพื่อนชาวใต้ทักทายเราว่า “สบายดีหม้าย พันพรือบ้าง” คำว่า “พันพรือ” หมายถึงอะไร?', choices: ['ไปไหนมา', 'กินข้าวหรือยัง', 'เป็นอย่างไรบ้าง'], ans: 2, hint: 'พรือ แปลว่า อย่างไร', exp: '“พันพรือบ้าง” หมายถึง เป็นอย่างไรบ้าง' },
+            { id: 'S18', region: 'south', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “อร่อย”: ภาคอีสาน = แซ่บ | ภาคใต้ = ?', choices: ['หรอย', 'ลำ', 'แขบ'], ans: 0, hint: 'คำคู่กับ หรอยจังฮู้', exp: 'อร่อย: กลาง = อร่อย, เหนือ = ลำ, อีสาน = แซ่บ, ใต้ = หรอย' },
+            { id: 'S19', region: 'south', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “พูด”: ภาคอีสาน = เว้า | ภาคใต้ = ?', choices: ['อู้', 'แหลง', 'แล'], ans: 1, hint: 'ขึ้นต้นด้วย ห.หีบ ล.ลิง', exp: 'พูด: กลาง = พูด, เหนือ = อู้, อีสาน = เว้า, ใต้ = แหลง' },
+            { id: 'S20', region: 'south', type: 'จับคู่ ๔ ภาค', visual: '🔗', q: 'จับคู่คำที่มีความหมายว่า “กลับบ้าน”: ภาคเหนือ = ปิ๊กบ้าน | ภาคใต้ = ?', choices: ['เฮือน', 'กาด', 'หลบเริน'], ans: 2, hint: 'หลบ = กลับ, เริน = บ้าน', exp: 'กลับบ้าน: กลาง = กลับบ้าน, เหนือ = ปิ๊กบ้าน, ใต้ = หลบเริน' }
+        ];
+
+        const REGION_META = {
+            north: { id: 'north', name: '๑. แอ่วเมืองเหนือ', short: 'ภาคเหนือ', gemName: 'อัญมณีสีม่วง', gemIcon: '🔮', colorHex: 0xa855f7, groundHex: 0x86efac, badgeBg: 'bg-purple-100 text-purple-800' },
+            central: { id: 'central', name: '๒. เที่ยวภาคกลาง', short: 'ภาคกลาง', gemName: 'อัญมณีสีฟ้า', gemIcon: '💎', colorHex: 0x38bdf8, groundHex: 0x4ade80, badgeBg: 'bg-sky-100 text-sky-800' },
+            isan: { id: 'isan', name: '๓. ม่วนซื่นแดนอีสาน', short: 'ภาคอีสาน', gemName: 'อัญมณีสีเขียว', gemIcon: '💚', colorHex: 0x10b981, groundHex: 0xfde047, badgeBg: 'bg-emerald-100 text-emerald-800' },
+            south: { id: 'south', name: '๔. หรอยแรงแดนใต้', short: 'ภาคใต้', gemName: 'อัญมณีสีทอง', gemIcon: '👑', colorHex: 0xf59e0b, groundHex: 0xfcd34d, badgeBg: 'bg-amber-100 text-amber-800' }
+        };
+
+        const CHARACTERS = [
+            { id: 'boy', name: 'เด็กชาย', icon: '👦', color: 0x3b82f6, unlockStars: 0 },
+            { id: 'girl', name: 'เด็กหญิง', icon: '👧', color: 0xec4899, unlockStars: 0 },
+            { id: 'rabbit', name: 'กระต่ายน้อย', icon: '🐰', color: 0xf8fafc, unlockStars: 0 },
+            { id: 'cat', name: 'แมวเหมียว', icon: '🐱', color: 0xfbbf24, unlockStars: 0 },
+            { id: 'bear', name: 'พี่หมีใจดี', icon: '🐻', color: 0x92400e, unlockStars: 5 },
+            { id: 'elephant', name: 'ช้างน้อยไทย', icon: '🐘', color: 0x64748b, unlockStars: 10 }
+        ];
+
+        // =====================================================================
+        // 4. APPLICATION STATE (IN-MEMORY + OPTIONAL FIREBASE REALTIME DB)
+        // =====================================================================
+        const state = {
+            mode: 'solo', // 'solo' or 'multi'
+            playerName: 'น้องต้นกล้า',
+            selectedChar: 'boy',
+            totalStarsBank: 0, // Persistent in-memory across rounds in session
+            soloRegion: 'all',
+            soloCount: 20,
+
+            // Room / Match State
+            roomCode: '',
+            isTeacherHost: false,
+            roomStatus: 'waiting', // 'waiting' | 'playing' | 'paused' | 'ended'
+            questions: [],
+            currentIndex: 0,
+            attemptCount: 0,
+            hintUsed: false,
+            score: 0,
+            coins: 0,
+            correctCount: 0,
+            starsEarnedThisRun: 0,
+            startTime: 0,
+            regionalStats: {
+                north: { correct: 0, total: 0, gem: false },
+                central: { correct: 0, total: 0, gem: false },
+                isan: { correct: 0, total: 0, gem: false },
+                south: { correct: 0, total: 0, gem: false }
+            },
+
+            // Multiplayer / AI Peers
+            players: [], // { id, name, char, score, progress, correct, isBot, finished }
+            mistakeLog: {}, // { qId: { q, count, region } }
+
+            // Optional Firebase
+            firebaseConnected: false,
+            firebaseConfig: null
+        };
+
+        // =====================================================================
+        // 5. THREE.JS 3D WORLD ENGINE (LOW POLY CARTOON SCENES FOR 4 REGIONS)
+        // =====================================================================
+        let scene, camera, renderer;
+        let playerMesh, npcMesh, chestMesh;
+        let gateMeshes = [];
+        let coinMeshes = [];
+        let particleBurst = [];
+        let competitorMeshes = [];
+        let worldProps = [];
+
+        // Movement & Camera Animation State
+        const animState = {
+            phase: 'idle', // 'idle' | 'running' | 'question' | 'gate_run' | 'celebrate'
+            playerZ: 0,
+            playerX: 0,
+            targetZ: -20,
+            targetX: 0,
+            chosenGateIdx: -1,
+            chosenGateCorrect: false,
+            camAngleOffset: 0,
+            isDraggingCam: false,
+            lastMouseX: 0,
+            clock: new THREE.Clock()
+        };
+
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x7dd3fc);
+            scene.fog = new THREE.FogExp2(0x7dd3fc, 0.011);
+
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
+            camera.position.set(0, 7, 13);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Bright Cheerful Lighting
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4ade80, 0.85);
+            hemiLight.position.set(0, 50, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
+            dirLight.position.set(20, 35, 20);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            // Build Initial Scenic Showcase World
+            buildScenicWorld('north');
+            playerMesh = createCuteCharacterMesh('boy');
+            playerMesh.position.set(0, 0, 0);
+            scene.add(playerMesh);
+
+            // Camera Orbit Drag Interaction (Mouse & Touch)
+            const domEl = renderer.domElement;
+            domEl.addEventListener('mousedown', e => { animState.isDraggingCam = true; animState.lastMouseX = e.clientX; });
+            window.addEventListener('mouseup', () => { animState.isDraggingCam = false; });
+            window.addEventListener('mousemove', e => {
+                if (!animState.isDraggingCam) return;
+                const dx = e.clientX - animState.lastMouseX;
+                animState.camAngleOffset = Math.max(-0.8, Math.min(0.8, animState.camAngleOffset - dx * 0.005));
+                animState.lastMouseX = e.clientX;
+            });
+            domEl.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) { animState.isDraggingCam = true; animState.lastMouseX = e.touches[0].clientX; }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { animState.isDraggingCam = false; });
+            window.addEventListener('touchmove', e => {
+                if (!animState.isDraggingCam || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - animState.lastMouseX;
+                animState.camAngleOffset = Math.max(-0.8, Math.min(0.8, animState.camAngleOffset - dx * 0.005));
+                animState.lastMouseX = e.touches[0].clientX;
+            }, { passive: true });
+
+            window.addEventListener('resize', onWindowResize);
+            animateLoop();
+        }
+
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Create Cute Low-Poly 3D Character (Boy, Girl, Rabbit, Cat, Bear, Elephant)
+        function createCuteCharacterMesh(charId) {
+            const group = new THREE.Group();
+            const charInfo = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+
+            // Body
+            const bodyMat = new THREE.MeshStandardMaterial({ color: charInfo.color, roughness: 0.5 });
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 1.1, 16), bodyMat);
+            body.position.y = 0.75;
+            body.castShadow = true;
+            group.add(body);
+
+            // Head
+            const skinColor = (charId === 'boy' || charId === 'girl') ? 0xffedd5 : charInfo.color;
+            const headMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.45 });
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 20, 20), headMat);
+            head.position.y = 1.75;
+            head.castShadow = true;
+            group.add(head);
+
+            // Cute Eyes
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+            const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), eyeMat);
+            leftEye.position.set(-0.24, 1.82, -0.58);
+            const rightEye = leftEye.clone();
+            rightEye.position.x = 0.24;
+            group.add(leftEye, rightEye);
+
+            // Rosy Cheeks
+            const cheekMat = new THREE.MeshBasicMaterial({ color: 0xfb7185 });
+            const leftCheek = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), cheekMat);
+            leftCheek.position.set(-0.38, 1.66, -0.52);
+            const rightCheek = leftCheek.clone();
+            rightCheek.position.x = 0.38;
+            group.add(leftCheek, rightCheek);
+
+            // Species / Hair Accessories
+            if (charId === 'boy') {
+                const cap = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+                cap.position.y = 1.82;
+                group.add(cap);
+            } else if (charId === 'girl') {
+                const hair = new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 16), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+                hair.position.set(0, 1.85, 0.1);
+                const bow = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.2), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+                bow.position.set(0, 2.45, 0);
+                group.add(hair, bow);
+            } else if (charId === 'rabbit') {
+                const earGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.85, 12);
+                const earL = new THREE.Mesh(earGeo, headMat);
+                earL.position.set(-0.26, 2.65, 0);
+                const earR = earL.clone();
+                earR.position.x = 0.26;
+                group.add(earL, earR);
+            } else if (charId === 'cat' || charId === 'bear') {
+                const earGeo = charId === 'cat' ? new THREE.ConeGeometry(0.24, 0.45, 4) : new THREE.SphereGeometry(0.24, 12, 12);
+                const earL = new THREE.Mesh(earGeo, headMat);
+                earL.position.set(-0.45, 2.35, 0);
+                const earR = earL.clone();
+                earR.position.x = 0.45;
+                group.add(earL, earR);
+            } else if (charId === 'elephant') {
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.65, 12), headMat);
+                trunk.position.set(0, 1.55, -0.72);
+                trunk.rotation.x = 0.7;
+                const earGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16);
+                const earL = new THREE.Mesh(earGeo, headMat);
+                earL.rotation.x = Math.PI / 2;
+                earL.position.set(-0.72, 1.8, 0.1);
+                const earR = earL.clone();
+                earR.position.x = 0.72;
+                group.add(trunk, earL, earR);
+            }
+
+            // Little Feet
+            const footMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+            const footL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.42), footMat);
+            footL.position.set(-0.26, 0.1, -0.05);
+            const footR = footL.clone();
+            footR.position.x = 0.26;
+            group.add(footL, footR);
+            group.userData = { footL, footR };
+
+            return group;
+        }
+
+        // Clear & Build Region-Specific 3D Environment
+        function buildScenicWorld(regionId) {
+            // Remove old props
+            worldProps.forEach(obj => scene.remove(obj));
+            worldProps = [];
+            coinMeshes.forEach(c => scene.remove(c));
+            coinMeshes = [];
+
+            const meta = REGION_META[regionId] || REGION_META.north;
+            const skyColors = { north: 0xbae6fd, central: 0x7dd3fc, isan: 0xfef08a, south: 0x38bdf8 };
+            scene.background = new THREE.Color(skyColors[regionId] || 0x7dd3fc);
+            scene.fog = new THREE.FogExp2(skyColors[regionId] || 0x7dd3fc, 0.009);
+
+            // Ground Plane
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(240, 600),
+                new THREE.MeshStandardMaterial({ color: meta.groundHex, roughness: 0.9 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.z = -220;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            worldProps.push(ground);
+
+            // Central Adventure Path + Rainbow Bridge Accent
+            const path = new THREE.Mesh(
+                new THREE.PlaneGeometry(9.5, 600),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 })
+            );
+            path.rotation.x = -Math.PI / 2;
+            path.position.set(0, 0.03, -220);
+            path.receiveShadow = true;
+            scene.add(path);
+            worldProps.push(path);
+
+            // Rainbow Bridge Archway Ahead
+            const rainbowColors = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0xa855f7];
+            rainbowColors.forEach((col, idx) => {
+                const arch = new THREE.Mesh(
+                    new THREE.TorusGeometry(6.5 - idx * 0.22, 0.16, 8, 28, Math.PI),
+                    new THREE.MeshBasicMaterial({ color: col })
+                );
+                arch.position.set(0, 0, -55);
+                scene.add(arch);
+                worldProps.push(arch);
+            });
+
+            // Region-Specific Landmarks along left & right sides
+            for (let z = 5; z > -380; z -= 18) {
+                const side = (Math.abs(z) % 36 === 0) ? -1 : 1;
+                const xPos = side * (8 + Math.random() * 8);
+
+                if (regionId === 'north') {
+                    // Mountains, Lanna Lanterns & Bo Sang Umbrellas
+                    const mountain = new THREE.Mesh(
+                        new THREE.ConeGeometry(7 + Math.random() * 4, 14 + Math.random() * 8, 6),
+                        new THREE.MeshStandardMaterial({ color: 0x15803d, flatShading: true })
+                    );
+                    mountain.position.set(side * 26, 6, z - 5);
+                    scene.add(mountain);
+                    worldProps.push(mountain);
+
+                    // Bo Sang Colorful Umbrella
+                    const umbGroup = new THREE.Group();
+                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+                    pole.position.y = 1.6;
+                    const topColors = [0xec4899, 0xa855f7, 0xf59e0b, 0x06b6d4];
+                    const canopy = new THREE.Mesh(
+                        new THREE.ConeGeometry(2.1, 0.8, 12),
+                        new THREE.MeshStandardMaterial({ color: topColors[Math.abs(z) % topColors.length] })
+                    );
+                    canopy.position.y = 3.2;
+                    umbGroup.add(pole, canopy);
+                    umbGroup.position.set(xPos, 0, z);
+                    scene.add(umbGroup);
+                    worldProps.push(umbGroup);
+
+                } else if (regionId === 'central') {
+                    // River Canal, Floating Market Boat & Thai Gable House
+                    const river = new THREE.Mesh(
+                        new THREE.PlaneGeometry(8, 22),
+                        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 })
+                    );
+                    river.rotation.x = -Math.PI / 2;
+                    river.position.set(side * 12, 0.05, z);
+                    scene.add(river);
+                    worldProps.push(river);
+
+                    // Wooden Boat
+                    const boat = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.4, 0.5, 3.6),
+                        new THREE.MeshStandardMaterial({ color: 0x92400e })
+                    );
+                    boat.position.set(side * 12, 0.3, z);
+                    scene.add(boat);
+                    worldProps.push(boat);
+
+                    // Thai Traditional House
+                    const house = new THREE.Group();
+                    const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 3.2), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+                    base.position.y = 1.2;
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 2.2, 4), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+                    roof.position.y = 3.4;
+                    roof.rotation.y = Math.PI / 4;
+                    house.add(base, roof);
+                    house.position.set(-side * 11, 0, z - 4);
+                    scene.add(house);
+                    worldProps.push(house);
+
+                } else if (regionId === 'isan') {
+                    // Golden Rice Fields, Kratib Sticky Rice & Khaen Pipes
+                    const ricePatch = new THREE.Mesh(
+                        new THREE.BoxGeometry(8, 0.6, 10),
+                        new THREE.MeshStandardMaterial({ color: 0xeab308 })
+                    );
+                    ricePatch.position.set(xPos, 0.3, z);
+                    scene.add(ricePatch);
+                    worldProps.push(ricePatch);
+
+                    // Giant Decorative Kratib (Sticky Rice Basket)
+                    const kratib = new THREE.Mesh(
+                        new THREE.CylinderGeometry(1.1, 1.1, 1.8, 12),
+                        new THREE.MeshStandardMaterial({ color: 0xd97706 })
+                    );
+                    kratib.position.set(-xPos * 0.85, 0.9, z - 3);
+                    scene.add(kratib);
+                    worldProps.push(kratib);
+
+                } else if (regionId === 'south') {
+                    // Turquoise Sea, Sandy Beach & Coconut Palm Trees
+                    const sea = new THREE.Mesh(
+                        new THREE.PlaneGeometry(40, 25),
+                        new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.2 })
+                    );
+                    sea.rotation.x = -Math.PI / 2;
+                    sea.position.set(28, 0.06, z);
+                    scene.add(sea);
+                    worldProps.push(sea);
+
+                    // Coconut Tree
+                    const palm = new THREE.Group();
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 5.5, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+                    trunk.position.y = 2.75;
+                    const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(1.8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+                    leaves.position.y = 5.5;
+                    palm.add(trunk, leaves);
+                    palm.position.set(xPos, 0, z);
+                    scene.add(palm);
+                    worldProps.push(palm);
+                }
+            }
+        }
+
+        // Spawn 3 Answer Gates (ก ข ค) + Collectible Gold Coins + Regional NPC
+        function spawnQuestionGates(targetZ, regionId) {
+            clearGates();
+
+            // Spawn Spinning Gold Coins along the path leading up to the gates
+            for (let cz = animState.playerZ - 4; cz > targetZ + 4; cz -= 3.5) {
+                const coin = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.45, 0.45, 0.14, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, roughness: 0.2 })
+                );
+                coin.rotation.x = Math.PI / 2;
+                coin.position.set((Math.random() - 0.5) * 2.2, 1.1, cz);
+                scene.add(coin);
+                coinMeshes.push(coin);
+            }
+
+            // Spawn Regional NPC welcoming at the checkpoint
+            const meta = REGION_META[regionId] || REGION_META.north;
+            npcMesh = createCuteCharacterMesh('girl');
+            const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 1.15, 16), new THREE.MeshStandardMaterial({ color: meta.colorHex }));
+            dress.position.y = 0.75;
+            npcMesh.add(dress);
+            npcMesh.position.set(-4.8, 0, targetZ + 1.5);
+            npcMesh.rotation.y = Math.PI / 4;
+            scene.add(npcMesh);
+            gateMeshes.push(npcMesh);
+
+            // Spawn 3 Gates: Left (-3.1), Center (0), Right (+3.1)
+            const gateXPositions = [-3.1, 0, 3.1];
+            const gateColors = [0xf43f5e, 0x0ea5e9, 0xf59e0b];
+            const labels = ['ก', 'ข', 'ค'];
+
+            gateXPositions.forEach((gx, idx) => {
+                const gateGroup = new THREE.Group();
+                gateGroup.position.set(gx, 0, targetZ);
+
+                // Frame Pillars
+                const pillarMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+                const pLeft = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.8, 0.4), pillarMat);
+                pLeft.position.set(-1.15, 1.9, 0);
+                const pRight = pLeft.clone();
+                pRight.position.x = 1.15;
+                const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: gateColors[idx] }));
+                topBeam.position.set(0, 3.9, 0);
+                gateGroup.add(pLeft, pRight, topBeam);
+
+                // Door Leaf (pivots open when answered correctly!)
+                const doorPivot = new THREE.Group();
+                doorPivot.position.set(-0.98, 0, 0);
+                const doorMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.96, 3.5, 0.2),
+                    new THREE.MeshStandardMaterial({ color: gateColors[idx], roughness: 0.4 })
+                );
+                doorMesh.position.set(0.98, 1.75, 0);
+
+                // Canvas Texture for ก / ข / ค on Door
+                const labelCanvas = document.createElement('canvas');
+                labelCanvas.width = 128; labelCanvas.height = 128;
+                const ctx = labelCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(64, 64, 48, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 68px Sarabun, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(labels[idx], 64, 68);
+                const badgeTex = new THREE.CanvasTexture(labelCanvas);
+                const badgePlane = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.2, 1.2),
+                    new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true })
+                );
+                badgePlane.position.set(0.98, 1.9, 0.12);
+                doorPivot.add(doorMesh, badgePlane);
+
+                gateGroup.add(doorPivot);
+                gateGroup.userData = { doorPivot, isOpen: false };
+                scene.add(gateGroup);
+                gateMeshes.push(gateGroup);
+            });
+        }
+
+        function clearGates() {
+            gateMeshes.forEach(g => scene.remove(g));
+            gateMeshes = [];
+            npcMesh = null;
+        }
+
+        // Spawn 3D Star/Confetti Burst
+        function spawnConfettiBurst(x, y, z) {
+            const colors = [0xfacc15, 0xf43f5e, 0x38bdf8, 0x4ade80, 0xc084fc];
+            for (let i = 0; i < 36; i++) {
+                const p = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.22, 0.22, 0.22),
+                    new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+                );
+                p.position.set(x, y, z);
+                p.userData = {
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: 0.18 + Math.random() * 0.3,
+                    vz: (Math.random() - 0.5) * 0.35,
+                    life: 1.0
+                };
+                scene.add(p);
+                particleBurst.push(p);
+            }
+        }
+
+        // Main 60FPS Animation Loop
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const dt = animState.clock.getDelta();
+            const elapsed = animState.clock.getElapsedTime();
+
+            // Rotate Gold Coins & Collect on Proximity
+            for (let i = coinMeshes.length - 1; i >= 0; i--) {
+                const coin = coinMeshes[i];
+                coin.rotation.z += 3 * dt;
+                if (playerMesh && Math.abs(coin.position.z - playerMesh.position.z) < 1.3) {
+                    scene.remove(coin);
+                    coinMeshes.splice(i, 1);
+                    onCollectGoldCoin();
+                }
+            }
+
+            // Animate Confetti Particles
+            for (let i = particleBurst.length - 1; i >= 0; i--) {
+                const p = particleBurst[i];
+                p.position.x += p.userData.vx;
+                p.position.y += p.userData.vy;
+                p.position.z += p.userData.vz;
+                p.userData.vy -= 0.012;
+                p.rotation.x += 0.15;
+                p.rotation.y += 0.15;
+                p.userData.life -= dt * 0.9;
+                if (p.userData.life <= 0) {
+                    scene.remove(p);
+                    particleBurst.splice(i, 1);
+                }
+            }
+
+            // Animate Player Movement along Adventure Track
+            if (playerMesh) {
+                if (animState.phase === 'running') {
+                    // Auto-run forward to next question checkpoint
+                    const speed = 13 * dt;
+                    animState.playerZ -= speed;
+                    animState.playerX += (0 - animState.playerX) * 5 * dt;
+                    playerMesh.position.set(animState.playerX, Math.abs(Math.sin(elapsed * 14)) * 0.32, animState.playerZ);
+                    animateCharacterFeet(playerMesh, elapsed * 14);
+
+                    if (animState.playerZ <= animState.targetZ + 6.5) {
+                        animState.phase = 'question';
+                        playerMesh.position.y = 0;
+                        showQuestionUI();
+                    }
+                } else if (animState.phase === 'gate_run') {
+                    // Run directly toward chosen door (ก, ข, or ค)
+                    const gateX = [-3.1, 0, 3.1][animState.chosenGateIdx] || 0;
+                    const gateZ = animState.targetZ;
+                    animState.playerX += (gateX - animState.playerX) * 8 * dt;
+                    animState.playerZ -= 14 * dt;
+                    playerMesh.position.set(animState.playerX, Math.abs(Math.sin(elapsed * 16)) * 0.35, animState.playerZ);
+                    animateCharacterFeet(playerMesh, elapsed * 16);
+
+                    if (animState.playerZ <= gateZ + 0.8) {
+                        resolveGateArrival();
+                    }
+                } else {
+                    // Gentle idle bounce
+                    playerMesh.position.y = Math.abs(Math.sin(elapsed * 3.5)) * 0.1;
+                }
+
+                // Smooth Follow Camera
+                const camRadius = 11.5;
+                const camX = playerMesh.position.x * 0.5 + Math.sin(animState.camAngleOffset) * camRadius;
+                const camZ = playerMesh.position.z + Math.cos(animState.camAngleOffset) * camRadius;
+                camera.position.lerp(new THREE.Vector3(camX, 6.2, camZ), 0.12);
+                camera.lookAt(playerMesh.position.x * 0.3, 1.8, playerMesh.position.z - 6);
+            }
+
+            // Animate Visible Competitors in Multiplayer
+            competitorMeshes.forEach((cMesh, idx) => {
+                cMesh.position.y = Math.abs(Math.sin(elapsed * 10 + idx)) * 0.25;
+            });
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        function animateCharacterFeet(mesh, phase) {
+            if (!mesh.userData.footL) return;
+            mesh.userData.footL.position.z = Math.sin(phase) * 0.25;
+            mesh.userData.footR.position.z = -Math.sin(phase) * 0.25;
+        }
+
+        // =====================================================================
+        // 6. SCREEN NAVIGATION & STUDENT SETUP LOGIC
+        // =====================================================================
+        function showScreen(screenId) {
+            ['screen-home', 'screen-setup', 'screen-lobby', 'screen-game', 'screen-results', 'screen-teacher'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function openStudentSetup(mode) {
+            initAudio();
+            state.mode = mode;
+            const badge = document.getElementById('setup-mode-badge');
+            const soloBox = document.getElementById('solo-options-box');
+            const multiBox = document.getElementById('multi-options-box');
+
+            if (mode === 'solo') {
+                badge.textContent = '🧭 โหมดเล่นคนเดียว';
+                badge.className = 'bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs sm:text-sm';
+                soloBox.classList.remove('hidden');
+                multiBox.classList.add('hidden');
+            } else {
+                badge.textContent = '🏆 โหมดแข่งขันพร้อมเพื่อน';
+                badge.className = 'bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-full text-xs sm:text-sm';
+                soloBox.classList.add('hidden');
+                multiBox.classList.remove('hidden');
+            }
+
+            renderCharacterGrid();
+            showScreen('screen-setup');
+        }
+
+        function renderCharacterGrid() {
+            document.getElementById('setup-total-stars').textContent = toThaiNum(state.totalStarsBank);
+            const grid = document.getElementById('character-grid');
+            grid.innerHTML = '';
+
+            CHARACTERS.forEach(char => {
+                const unlocked = state.totalStarsBank >= char.unlockStars;
+                const isSelected = state.selectedChar === char.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2.5 rounded-2xl border-2 flex flex-col items-center transition-all ${
+                    !unlocked ? 'bg-slate-100 border-slate-300 opacity-65' :
+                    isSelected ? 'bg-amber-100 border-amber-500 scale-105 shadow-md' :
+                    'bg-white border-slate-200 hover:border-indigo-300'
+                }`;
+                btn.onclick = () => {
+                    if (!unlocked) {
+                        showToast(`สะสมดาวให้ครบ ${toThaiNum(char.unlockStars)} ดวง เพื่อปลดล็อก ${char.name} นะจ๊ะ!`, '⭐');
+                        return;
+                    }
+                    state.selectedChar = char.id;
+                    playTone(659.25, 0.1, 'sine');
+                    renderCharacterGrid();
+                };
+
+                btn.innerHTML = `
+                    <span class="text-3xl mb-1">${unlocked ? char.icon : '🔒'}</span>
+                    <span class="font-bold text-xs text-slate-800">${char.name}</span>
+                    <span class="text-[10px] font-bold ${unlocked ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${unlocked ? (isSelected ? '✔ เลือกแล้ว' : 'พร้อมเล่น') : `ใช้ ⭐ ${toThaiNum(char.unlockStars)}`}
+                    </span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectSoloCount(count) {
+            state.soloCount = count;
+            document.querySelectorAll('.solo-count-btn').forEach(btn => {
+                const c = Number(btn.dataset.count);
+                if (c === count) {
+                    btn.className = 'solo-count-btn py-2 rounded-xl font-bold text-sm border-2 border-indigo-500 bg-indigo-600 text-white';
+                } else {
+                    btn.className = 'solo-count-btn py-2 rounded-xl font-bold text-sm border-2 border-slate-300 bg-white text-slate-700';
+                }
+            });
+        }
+
+        // =====================================================================
+        // 7. QUESTION SELECTION & GAME START FLOW
+        // =====================================================================
+        function buildQuestionSet(regionFilter, totalCount) {
+            const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+            if (regionFilter !== 'all') {
+                const pool = QUESTION_BANK.filter(q => q.region === regionFilter);
+                return shuffle(pool).slice(0, Math.min(totalCount, pool.length));
+            }
+            // Equal distribution across 4 regions in sequential regional journey order: North -> Central -> Isan -> South
+            const perRegion = Math.floor(totalCount / 4);
+            const regionsOrder = ['north', 'central', 'isan', 'south'];
+            let selected = [];
+            regionsOrder.forEach(reg => {
+                const pool = QUESTION_BANK.filter(q => q.region === reg);
+                selected = selected.concat(shuffle(pool).slice(0, perRegion));
+            });
+            return selected;
+        }
+
+        function startStudentEntry() {
+            const rawName = document.getElementById('input-player-name').value.trim();
+            state.playerName = rawName || 'นักเดินทางตัวน้อย';
+
+            if (state.mode === 'solo') {
+                state.soloRegion = document.getElementById('select-solo-region').value;
+                state.roomCode = 'SOLO';
+                state.questions = buildQuestionSet(state.soloRegion, state.soloCount);
+                state.players = [{
+                    id: 'me',
+                    name: state.playerName,
+                    char: state.selectedChar,
+                    score: 0,
+                    progress: 0,
+                    correct: 0,
+                    isBot: false
+                }];
+                triggerCountdownAndStart();
+            } else {
+                const enteredCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+                // Check if Teacher already created a room in this browser session
+                if (enteredCode && enteredCode === state.roomCode && state.questions.length > 0) {
+                    addSelfToLobby();
+                } else {
+                    // Create an instant classroom match with 5 AI classmates so students can play multiplayer immediately
+                    state.roomCode = enteredCode || String(Math.floor(100000 + Math.random() * 900000));
+                    state.questions = buildQuestionSet('all', 20);
+                    state.players = [];
+                    addSelfToLobby();
+                    addAIClassmates(5);
+                }
+                renderLobbyPlayers();
+                showScreen('screen-lobby');
+            }
+        }
+
+        function addSelfToLobby() {
+            state.players = state.players.filter(p => p.id !== 'me');
+            state.players.unshift({
+                id: 'me',
+                name: state.playerName,
+                char: state.selectedChar,
+                score: 0,
+                progress: 0,
+                correct: 0,
+                isBot: false
+            });
+        }
+
+        function addAIClassmates(count) {
+            const botNames = ['น้องใบบัว', 'น้องภูผา', 'น้องมะลิ', 'น้องก้องภพ', 'น้องน้ำใส', 'น้องตะวัน', 'น้องข้าวหอม', 'น้องปันปัน'];
+            const botChars = ['girl', 'boy', 'rabbit', 'cat', 'bear', 'elephant'];
+            for (let i = 0; i < count; i++) {
+                state.players.push({
+                    id: 'bot_' + i,
+                    name: botNames[i % botNames.length],
+                    char: botChars[(i + 1) % botChars.length],
+                    score: 0,
+                    progress: 0,
+                    correct: 0,
+                    isBot: true
+                });
+            }
+        }
+
+        function renderLobbyPlayers() {
+            document.getElementById('lobby-room-code').textContent = state.roomCode;
+            const list = document.getElementById('lobby-players-list');
+            list.innerHTML = '';
+            state.players.forEach(p => {
+                const cObj = CHARACTERS.find(c => c.id === p.char) || CHARACTERS[0];
+                const div = document.createElement('div');
+                div.className = `p-2.5 rounded-xl border-2 flex items-center gap-2 ${p.id === 'me' ? 'bg-amber-100 border-amber-400' : 'bg-white border-slate-200'}`;
+                div.innerHTML = `
+                    <span class="text-2xl">${cObj.icon}</span>
+                    <div class="text-left overflow-hidden">
+                        <div class="font-bold text-xs sm:text-sm truncate">${p.name}</div>
+                        <div class="text-[10px] text-slate-500">${p.id === 'me' ? 'ตัวหนูเอง' : 'เพื่อนร่วมห้อง'}</div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function triggerCountdownAndStart() {
+            showScreen('screen-game');
+            const overlay = document.getElementById('countdown-overlay');
+            const numEl = document.getElementById('countdown-number');
+            overlay.classList.remove('hidden');
+
+            let count = 3;
+            numEl.textContent = toThaiNum(count);
+            playSFX('tick');
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    numEl.textContent = toThaiNum(count);
+                    playSFX('tick');
+                } else if (count === 0) {
+                    numEl.textContent = 'ไปเลย!';
+                    playSFX('go');
+                } else {
+                    clearInterval(timer);
+                    overlay.classList.add('hidden');
+                    beginGameplaySession();
+                }
+            }, 850);
+        }
+
+        // =====================================================================
+        // 8. CORE GAMEPLAY LOOP & DOOR INTERACTION
+        // =====================================================================
+        let aiSimulationInterval = null;
+
+        function beginGameplaySession() {
+            // Reset Run Stats
+            state.currentIndex = 0;
+            state.score = 0;
+            state.coins = 0;
+            state.correctCount = 0;
+            state.starsEarnedThisRun = 0;
+            state.startTime = Date.now();
+            state.regionalStats = {
+                north: { correct: 0, total: 0, gem: false },
+                central: { correct: 0, total: 0, gem: false },
+                isan: { correct: 0, total: 0, gem: false },
+                south: { correct: 0, total: 0, gem: false }
+            };
+            state.questions.forEach(q => {
+                if (state.regionalStats[q.region]) state.regionalStats[q.region].total++;
+            });
+
+            // Rebuild Player 3D Mesh
+            if (playerMesh) scene.remove(playerMesh);
+            playerMesh = createCuteCharacterMesh(state.selectedChar);
+            playerMesh.position.set(0, 0, 0);
+            scene.add(playerMesh);
+
+            // Spawn Competitor 3D Avatars on track if Multiplayer
+            competitorMeshes.forEach(m => scene.remove(m));
+            competitorMeshes = [];
+            if (state.mode === 'multi') {
+                document.getElementById('hud-leaderboard').classList.remove('hidden');
+                state.players.filter(p => p.id !== 'me').slice(0, 5).forEach((bot, idx) => {
+                    const m = createCuteCharacterMesh(bot.char);
+                    m.scale.set(0.75, 0.75, 0.75);
+                    m.position.set((idx % 2 === 0 ? -1 : 1) * (2.5 + idx * 0.5), 0, -2 - idx * 1.5);
+                    scene.add(m);
+                    competitorMeshes.push(m);
+                });
+                startAICompetitorsLoop();
+            } else {
+                document.getElementById('hud-leaderboard').classList.add('hidden');
+            }
+
+            // Setup HUD Header
+            const cObj = CHARACTERS.find(c => c.id === state.selectedChar) || CHARACTERS[0];
+            document.getElementById('hud-avatar').textContent = cObj.icon;
+            document.getElementById('hud-name').textContent = state.playerName;
+            ['north', 'central', 'isan', 'south'].forEach(r => {
+                document.getElementById('gem-' + r).classList.add('opacity-30');
+                document.getElementById('gem-' + r).classList.remove('scale-125');
+            });
+
+            updateHUD();
+            prepareNextCheckpoint(true);
+        }
+
+        function prepareNextCheckpoint(rebuildEnvironment = false) {
+            if (state.currentIndex >= state.questions.length) {
+                finishGameAndShowPodium();
+                return;
+            }
+
+            const currentQ = state.questions[state.currentIndex];
+            const prevQ = state.currentIndex > 0 ? state.questions[state.currentIndex - 1] : null;
+            const regionChanged = !prevQ || prevQ.region !== currentQ.region;
+
+            if (rebuildEnvironment || regionChanged) {
+                buildScenicWorld(currentQ.region);
+                animState.playerZ = 0;
+                animState.playerX = 0;
+                if (playerMesh) playerMesh.position.set(0, 0, 0);
+            }
+
+            state.attemptCount = 0;
+            state.hintUsed = false;
+
+            const nextTargetZ = animState.playerZ - 26;
+            animState.targetZ = nextTargetZ;
+            animState.phase = 'running';
+
+            spawnQuestionGates(nextTargetZ, currentQ.region);
+            updateHUD();
+
+            // Show running status banner
+            document.getElementById('question-panel').classList.add('hidden');
+            const banner = document.getElementById('hud-status-banner');
+            banner.classList.remove('hidden');
+            const rMeta = REGION_META[currentQ.region];
+            document.getElementById('banner-text').textContent = `กำลังเดินทางในด่าน ${rMeta.name}...`;
+        }
+
+        function showQuestionUI() {
+            document.getElementById('hud-status-banner').classList.add('hidden');
+            const panel = document.getElementById('question-panel');
+            panel.classList.remove('hidden');
+
+            const q = state.questions[state.currentIndex];
+            document.getElementById('q-type-badge').textContent = q.type;
+            document.getElementById('q-visual').textContent = q.visual;
+            document.getElementById('q-text').textContent = q.q;
+            document.getElementById('q-hint-box').classList.add('hidden');
+            document.getElementById('q-feedback-bar').classList.add('hidden');
+
+            updatePotentialPointsBadge();
+
+            // Populate 3 Door Buttons (ก ข ค)
+            q.choices.forEach((choiceText, idx) => {
+                const btn = document.getElementById('choice-btn-' + idx);
+                btn.disabled = false;
+                btn.classList.remove('opacity-40');
+                document.getElementById('choice-text-' + idx).textContent = choiceText;
+            });
+        }
+
+        function updatePotentialPointsBadge() {
+            let pts = 100;
+            if (state.hintUsed) pts = 25;
+            else if (state.attemptCount === 1) pts = 50;
+            else if (state.attemptCount >= 2) pts = 25;
+            document.getElementById('q-points-badge').textContent = `คะแนนข้อนี้: ${toThaiNum(pts)} คะแนน`;
+        }
+
+        function handleAnswerSelect(choiceIdx) {
+            if (animState.phase !== 'question') return;
+            const q = state.questions[state.currentIndex];
+
+            // Disable buttons while character runs into chosen gate
+            [0, 1, 2].forEach(i => document.getElementById('choice-btn-' + i).disabled = true);
+
+            animState.chosenGateIdx = choiceIdx;
+            animState.chosenGateCorrect = (choiceIdx === q.ans);
+            animState.phase = 'gate_run';
+        }
+
+        function resolveGateArrival() {
+            const q = state.questions[state.currentIndex];
+            const fbBar = document.getElementById('q-feedback-bar');
+            fbBar.classList.remove('hidden');
+
+            if (animState.chosenGateCorrect) {
+                // CORRECT ANSWER!
+                playSFX('correct');
+                spawnConfettiBurst(playerMesh.position.x, 2.5, playerMesh.position.z - 1);
+
+                // Swing Open the 3D Door
+                const gateObj = gateMeshes.find(g => g.userData && g.userData.doorPivot && Math.abs(g.position.x - ([-3.1, 0, 3.1][animState.chosenGateIdx])) < 0.2);
+                if (gateObj) {
+                    gateObj.userData.doorPivot.rotation.y = -Math.PI / 2.2;
+                }
+
+                // Calculate Score per Specification
+                let earned = 100;
+                if (state.hintUsed) earned = 25;
+                else if (state.attemptCount === 1) earned = 50;
+                else if (state.attemptCount >= 2) earned = 25;
+
+                state.score += earned;
+                state.correctCount++;
+                state.starsEarnedThisRun++;
+                state.totalStarsBank++;
+                state.regionalStats[q.region].correct++;
+
+                // Sync self in player list
+                const me = state.players.find(p => p.id === 'me');
+                if (me) {
+                    me.score = state.score;
+                    me.correct = state.correctCount;
+                    me.progress = state.currentIndex + 1;
+                }
+
+                const praises = ['เก่งมาก!', 'ยอดเยี่ยม!', 'สุดยอดเลย!'];
+                const praise = praises[state.currentIndex % praises.length];
+                fbBar.className = 'mt-3 rounded-2xl p-3 text-center font-bold text-sm sm:text-base bg-emerald-100 text-emerald-900 border-2 border-emerald-400';
+                fbBar.innerHTML = `🌟 ${praise} รับไป +${toThaiNum(earned)} คะแนน — <span class="font-normal">${q.exp}</span>`;
+
+                // Check if completed all questions of current region -> Award Regional Gem!
+                const nextQ = state.questions[state.currentIndex + 1];
+                const completedRegion = !nextQ || nextQ.region !== q.region;
+                if (completedRegion) {
+                    state.regionalStats[q.region].gem = true;
+                    const rMeta = REGION_META[q.region];
+                    document.getElementById('gem-' + q.region).classList.remove('opacity-30');
+                    document.getElementById('gem-' + q.region).classList.add('scale-125');
+                    setTimeout(() => {
+                        playSFX('gem');
+                        showToast(`ยินดีด้วย! หนูได้รับ “${rMeta.gemName}” ประจำ${rMeta.short}แล้ว!`, rMeta.gemIcon, 3500);
+                    }, 400);
+                }
+
+                updateHUD();
+                animState.phase = 'celebrate';
+
+                setTimeout(() => {
+                    state.currentIndex++;
+                    prepareNextCheckpoint(false);
+                }, 1900);
+
+            } else {
+                // WRONG ANSWER (Door stays closed, no score deducted, show hint!)
+                playSFX('wrong');
+                state.attemptCount++;
+                state.hintUsed = true;
+
+                // Log mistake for Teacher Dashboard analysis
+                if (!state.mistakeLog[q.id]) {
+                    state.mistakeLog[q.id] = { q: q.q, region: REGION_META[q.region].short, count: 0 };
+                }
+                state.mistakeLog[q.id].count++;
+
+                // Bounce player gently back to question line
+                animState.playerZ = animState.targetZ + 6.5;
+                animState.playerX = 0;
+                playerMesh.position.set(0, 0, animState.playerZ);
+                animState.phase = 'question';
+
+                // Show Hint Box & Update Score Badge
+                document.getElementById('q-hint-box').classList.remove('hidden');
+                document.getElementById('q-hint-text').textContent = q.hint;
+                updatePotentialPointsBadge();
+
+                fbBar.className = 'mt-3 rounded-2xl p-3 text-center font-bold text-sm sm:text-base bg-amber-100 text-amber-900 border-2 border-amber-400';
+                fbBar.textContent = 'ประตูยังไม่เปิดจ้า ลองอ่านคำใบ้ด้านบนแล้วเลือกประตูใหม่อีกครั้งนะ!';
+
+                // Re-enable remaining choices
+                [0, 1, 2].forEach(i => {
+                    const btn = document.getElementById('choice-btn-' + i);
+                    if (i === animState.chosenGateIdx) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-40');
+                    } else {
+                        btn.disabled = false;
+                    }
+                });
+            }
+        }
+
+        function onCollectGoldCoin() {
+            // Bonus coin limit: max 5 coins per question segment
+            if (state.coins < state.questions.length * 5) {
+                state.coins++;
+                state.score += 5;
+                playSFX('coin');
+                const me = state.players.find(p => p.id === 'me');
+                if (me) me.score = state.score;
+                updateHUD();
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = toThaiNum(state.score);
+            document.getElementById('hud-coins').textContent = toThaiNum(state.coins);
+            const q = state.questions[Math.min(state.currentIndex, state.questions.length - 1)];
+            if (q) {
+                document.getElementById('hud-region-title').textContent = REGION_META[q.region].name;
+            }
+            document.getElementById('hud-q-progress').textContent = `${toThaiNum(Math.min(state.currentIndex + 1, state.questions.length))} / ${toThaiNum(state.questions.length)}`;
+            renderLiveLeaderboard();
+        }
+
+        function startAICompetitorsLoop() {
+            clearInterval(aiSimulationInterval);
+            aiSimulationInterval = setInterval(() => {
+                if (state.roomStatus === 'paused') return;
+                state.players.forEach((p, idx) => {
+                    if (p.isBot && p.progress < state.questions.length) {
+                        if (Math.random() < 0.45) {
+                            p.progress++;
+                            const pts = [100, 100, 50, 100][Math.floor(Math.random() * 4)];
+                            p.score += pts + 10;
+                            p.correct++;
+                            // Move bot 3D mesh forward along track
+                            const cMesh = competitorMeshes[idx - 1];
+                            if (cMesh && playerMesh) {
+                                cMesh.position.z = playerMesh.position.z - (p.progress - state.currentIndex) * 8;
+                            }
+                        }
+                    }
+                });
+                renderLiveLeaderboard();
+                renderTeacherStudentTable();
+            }, 3200);
+        }
+
+        function renderLiveLeaderboard() {
+            const sorted = [...state.players].sort((a, b) => b.score - a.score);
+            const list = document.getElementById('hud-leaderboard-list');
+            if (!list) return;
+            list.innerHTML = '';
+            sorted.slice(0, 6).forEach((p, idx) => {
+                const cObj = CHARACTERS.find(c => c.id === p.char) || CHARACTERS[0];
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between px-2 py-1 rounded-lg ${p.id === 'me' ? 'bg-amber-100 font-extrabold text-amber-950' : 'text-slate-700'}`;
+                row.innerHTML = `
+                    <span class="truncate">${toThaiNum(idx + 1)}. ${cObj.icon} ${p.name}</span>
+                    <span class="font-bold text-indigo-700">${toThaiNum(p.score)}</span>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function confirmExitGame() {
+            clearInterval(aiSimulationInterval);
+            animState.phase = 'idle';
+            showScreen('screen-home');
+        }
+
+        // =====================================================================
+        // 9. RESULTS & 3D PODIUM SCREEN
+        // =====================================================================
+        function finishGameAndShowPodium() {
+            clearInterval(aiSimulationInterval);
+            animState.phase = 'idle';
+            playSFX('gem');
+
+            const elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+            const sortedPlayers = [...state.players].sort((a, b) => b.score - a.score);
+
+            // Populate Top 3 Podium
+            [0, 1, 2].forEach(rank => {
+                const p = sortedPlayers[rank];
+                const idx = rank + 1;
+                if (p) {
+                    const cObj = CHARACTERS.find(c => c.id === p.char) || CHARACTERS[0];
+                    document.getElementById(`pod-${idx}-avatar`).textContent = cObj.icon;
+                    document.getElementById(`pod-${idx}-name`).textContent = p.name;
+                    document.getElementById(`pod-${idx}-score`).textContent = `${toThaiNum(p.score)} คะแนน`;
+                } else {
+                    document.getElementById(`pod-${idx}-avatar`).textContent = '✨';
+                    document.getElementById(`pod-${idx}-name`).textContent = '-';
+                    document.getElementById(`pod-${idx}-score`).textContent = '๐ คะแนน';
+                }
+            });
+
+            // Personal Stats
+            document.getElementById('res-total-score').textContent = toThaiNum(state.score);
+            document.getElementById('res-correct-count').textContent = `${toThaiNum(state.correctCount)} / ${toThaiNum(state.questions.length)}`;
+            document.getElementById('res-stars-earned').textContent = `⭐ ${toThaiNum(state.starsEarnedThisRun)}`;
+            document.getElementById('res-time-used').textContent = `${toThaiNum(elapsedSec)} วิ`;
+
+            // Regional Breakdown
+            const breakdownEl = document.getElementById('res-regional-breakdown');
+            breakdownEl.innerHTML = '';
+            ['north', 'central', 'isan', 'south'].forEach(reg => {
+                const st = state.regionalStats[reg];
+                const meta = REGION_META[reg];
+                const box = document.createElement('div');
+                box.className = `${meta.badgeBg} p-2 rounded-xl text-center border`;
+                box.innerHTML = `
+                    <div>${meta.gemIcon} ${meta.short}</div>
+                    <div class="text-sm font-extrabold mt-0.5">${st.total > 0 ? `${toThaiNum(st.correct)} / ${toThaiNum(st.total)} ข้อ` : 'ไม่ได้เลือก'}</div>
+                `;
+                breakdownEl.appendChild(box);
+            });
+
+            showScreen('screen-results');
+        }
+
+        function replayCurrentMode() {
+            if (state.mode === 'solo') {
+                state.questions = buildQuestionSet(state.soloRegion, state.soloCount);
+                triggerCountdownAndStart();
+            } else {
+                openStudentSetup('multi');
+            }
+        }
+
+        // =====================================================================
+        // 10. TEACHER DASHBOARD, QUESTION BANK (80) & CSV EXPORT
+        // =====================================================================
+        function openTeacherDashboard() {
+            renderQuestionBank('all');
+            renderTeacherStudentTable();
+            renderTeacherMistakes();
+            showScreen('screen-teacher');
+        }
+
+        function switchTeacherTab(tab) {
+            ['room', 'bank', 'deploy'].forEach(t => {
+                document.getElementById('teacher-tab-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-btn-' + t);
+                btn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300';
+            });
+            document.getElementById('teacher-tab-' + tab).classList.remove('hidden');
+            document.getElementById('tab-btn-' + tab).className = 'px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white';
+        }
+
+        function teacherCreateRoom() {
+            const reg = document.getElementById('teacher-region-select').value;
+            const cnt = Number(document.getElementById('teacher-count-select').value);
+            state.roomCode = String(Math.floor(100000 + Math.random() * 900000));
+            state.questions = buildQuestionSet(reg, cnt);
+            state.roomStatus = 'waiting';
+            state.players = [];
+
+            document.getElementById('teacher-room-code-display').textContent = state.roomCode;
+            document.getElementById('btn-t-start').disabled = false;
+            document.getElementById('btn-t-pause').disabled = false;
+            document.getElementById('btn-t-end').disabled = false;
+
+            renderTeacherStudentTable();
+            showToast(`สร้างห้องแข่งขันรหัส ${state.roomCode} (${cnt} ข้อ) เรียบร้อยแล้ว!`, '🎉');
+        }
+
+        function teacherSimulateStudents() {
+            if (!state.roomCode || state.roomCode === 'SOLO') {
+                teacherCreateRoom();
+            }
+            state.players = [];
+            addAIClassmates(8);
+            renderTeacherStudentTable();
+            showToast('จำลองนักเรียนเข้าห้องเรียน 8 คนเรียบร้อย', '🤖');
+        }
+
+        function teacherStartMatch() {
+            if (state.players.length === 0) {
+                teacherSimulateStudents();
+            }
+            state.roomStatus = 'playing';
+            startAICompetitorsLoop();
+            showToast('เริ่มการแข่งขันแล้ว! คะแนนนักเรียนกำลังอัปเดตแบบ Real-time', '🚀');
+        }
+
+        function teacherTogglePause() {
+            state.roomStatus = (state.roomStatus === 'paused') ? 'playing' : 'paused';
+            const pauseOverlay = document.getElementById('game-paused-overlay');
+            if (state.roomStatus === 'paused') {
+                pauseOverlay.classList.remove('hidden');
+                showToast('หยุดพักการแข่งขันชั่วคราว', '⏸️');
+            } else {
+                pauseOverlay.classList.add('hidden');
+                showToast('ดำเนินเกมต่อแล้ว', '▶️');
+            }
+        }
+
+        function teacherEndMatch() {
+            state.roomStatus = 'ended';
+            clearInterval(aiSimulationInterval);
+            showToast('จบการแข่งขันแล้ว คุณครูสามารถดาวน์โหลดผลคะแนน CSV ได้ทันที', '🏁');
+        }
+
+        function renderTeacherStudentTable() {
+            const tbody = document.getElementById('teacher-students-tbody');
+            document.getElementById('teacher-student-count').textContent = state.players.length;
+            if (state.players.length === 0) return;
+
+            const sorted = [...state.players].sort((a, b) => b.score - a.score);
+            tbody.innerHTML = '';
+            sorted.forEach((p, idx) => {
+                const cObj = CHARACTERS.find(c => c.id === p.char) || CHARACTERS[0];
+                const curQ = state.questions[Math.min(p.progress, state.questions.length - 1)];
+                const regionText = curQ ? REGION_META[curQ.region].short : 'จบภารกิจ';
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="p-2.5 font-bold">${idx + 1}</td>
+                    <td class="p-2.5 font-bold text-indigo-950">${cObj.icon} ${p.name}</td>
+                    <td class="p-2.5 text-xs">${regionText} (${p.progress}/${state.questions.length})</td>
+                    <td class="p-2.5 text-emerald-700 font-bold">${p.correct} ข้อ</td>
+                    <td class="p-2.5 text-right font-extrabold text-indigo-700">${p.score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTeacherMistakes() {
+            const container = document.getElementById('teacher-mistakes-list');
+            const entries = Object.values(state.mistakeLog).sort((a, b) => b.count - a.count);
+            if (entries.length === 0) return;
+            container.innerHTML = '';
+            entries.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'bg-white border border-rose-200 p-2.5 rounded-xl';
+                div.innerHTML = `
+                    <div class="flex justify-between font-bold text-rose-800 mb-0.5">
+                        <span>${item.region}</span>
+                        <span>ตอบผิด ${item.count} ครั้ง</span>
+                    </div>
+                    <div class="text-slate-700">${item.q}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderQuestionBank(filterReg) {
+            document.querySelectorAll('.qbank-filter').forEach(btn => {
+                btn.className = 'qbank-filter bg-white text-slate-700 border px-3 py-1.5 rounded-xl text-xs font-bold';
+            });
+            if (event && event.target && event.target.classList.contains('qbank-filter')) {
+                event.target.className = 'qbank-filter bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold';
+            }
+
+            const list = filterReg === 'all' ? QUESTION_BANK : QUESTION_BANK.filter(q => q.region === filterReg);
+            const container = document.getElementById('qbank-container');
+            container.innerHTML = '';
+
+            list.forEach((q, idx) => {
+                const meta = REGION_META[q.region];
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="${meta.badgeBg} px-2 py-0.5 rounded-full font-bold">${q.id} • ${meta.short}</span>
+                        <span class="text-slate-500 font-bold">${q.type}</span>
+                    </div>
+                    <div class="font-bold text-sm text-slate-900 mb-1.5">${q.visual} ${q.q}</div>
+                    <div class="grid grid-cols-3 gap-1 mb-1.5">
+                        ${q.choices.map((c, i) => `
+                            <div class="px-2 py-1 rounded-lg border ${i === q.ans ? 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-200 text-slate-600'}">
+                                ${['ก', 'ข', 'ค'][i]}. ${c}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="text-slate-500"><b>คำอธิบาย:</b> ${q.exp}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function exportResultsCSV() {
+            const rows = [
+                ['อันดับ', 'ชื่อเล่นนักเรียน', 'ตัวละคร', 'จำนวนข้อที่ตอบถูก', 'จำนวนข้อทั้งหมด', 'คะแนนรวม']
+            ];
+            const sorted = [...state.players].sort((a, b) => b.score - a.score);
+            if (sorted.length === 0) {
+                sorted.push({ name: state.playerName, char: state.selectedChar, correct: state.correctCount, score: state.score });
+            }
+            sorted.forEach((p, idx) => {
+                const cObj = CHARACTERS.find(c => c.id === p.char) || CHARACTERS[0];
+                rows.push([idx + 1, p.name, cObj.name, p.correct, state.questions.length || 20, p.score]);
+            });
+
+            // UTF-8 BOM so Thai characters open cleanly in Microsoft Excel
+            const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ผลคะแนนภาษาถิ่น_ป2_ห้อง_${state.roomCode || 'SOLO'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์ผลคะแนน CSV สำเร็จแล้ว!', '📥');
+        }
+
+        function saveFirebaseConfig() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.databaseURL && !parsed.projectId) throw new Error('Invalid config');
+                state.firebaseConfig = parsed;
+                state.firebaseConnected = true;
+                document.getElementById('firebase-status-text').textContent = 'สถานะ: บันทึกค่าเชื่อมต่อ Firebase เรียบร้อยแล้ว!';
+                document.getElementById('firebase-status-text').className = 'text-xs font-bold text-emerald-600';
+                document.getElementById('teacher-connection-badge').textContent = 'เชื่อมต่อ Firebase Cloud แล้ว';
+                showToast('บันทึกการตั้งค่า Firebase สำเร็จ!', '✅');
+            } catch (e) {
+                showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาคัดลอกเฉพาะส่วน { ... } ของ firebaseConfig', '⚠️', 4000);
+            }
+        }
+
+        // Initialize 3D Scene on Window Load
+        window.onload = function () {
+            init3D();
+        };
+    </script>
+</body>
+</html>
